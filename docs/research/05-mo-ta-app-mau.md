@@ -47,7 +47,7 @@ Một tiệm nail và spa hư cấu tên **Petal Studio**, có 4 thợ. Khách �
 
 ## 3. Giao diện
 
-Xem trước: [mẫu giao diện](05-giao-dien-app-mau.html) ([ảnh](images/05-giao-dien-app-mau.png)), vẽ đủ 7 màn hình ở mục 3.2 (đặt lịch vẽ cả 3 bước và trang xác nhận). Đây là **hướng** để Dat và Huy thống nhất, không phải bản vẽ phải làm giống từng điểm ảnh.
+Xem trước: [mẫu giao diện](05-giao-dien-app-mau.html) ([ảnh](images/05-giao-dien-app-mau.png)), vẽ đủ 9 màn hình ở mục 3.2 trong 10 khung (đặt lịch vẽ cả 3 bước), tất cả trong khung trình duyệt laptop. Đây là **hướng** để Dat và Huy thống nhất, không phải bản vẽ phải làm giống từng điểm ảnh.
 
 ### 3.1 Phong cách
 
@@ -57,9 +57,9 @@ Xem trước: [mẫu giao diện](05-giao-dien-app-mau.html) ([ảnh](images/05-
 | Màu | Nền kem `#FBF6F1`, chữ nâu đậm `#2B1E1A`, màu chính hồng đất `#C8644F`, hồng phấn `#F4D6CF`, xanh lá xám `#9BAF94`, vàng nhạt `#E9C27A` |
 | Chữ | Tiêu đề chữ có chân (ví dụ Fraunces), nội dung chữ không chân (ví dụ Inter). Cả hai đều miễn phí trên Google Fonts |
 | Hình khối | Bo góc lớn, bóng đổ nhẹ, nút dạng viên thuốc |
-| Thiết bị | Ưu tiên điện thoại cho khách. Bảng của chủ tiệm và lịch của thợ ưu tiên máy tính |
+| Thiết bị | App phải dùng tốt trên cả điện thoại và máy tính (prompt 1 giữ nguyên). **Hình trong bài** (ảnh động, ảnh chụp, trang mô phỏng) quay và chụp trên trình duyệt laptop, thấy thanh địa chỉ, vì người học làm bài trên laptop và các bước kiểm tra cần DevTools hoặc sửa đường dẫn. Hình điện thoại nhỏ chỉ dùng khi câu chuyện cần, ví dụ khách chọn ảnh móng trên điện thoại ở bài 6 |
 
-### 3.2 Bảy màn hình
+### 3.2 Chín màn hình
 
 | # | Màn hình | Ai dùng | Điểm sinh động | Bài có lỗi ở đây |
 | :---: | :--- | :--- | :--- | :---: |
@@ -70,6 +70,8 @@ Xem trước: [mẫu giao diện](05-giao-dien-app-mau.html) ([ảnh](images/05-
 | 5 | Lịch của thợ theo ngày, thẻ màu theo dịch vụ, ghi chú khách | Thợ | Dòng kẻ "bây giờ" chạy theo giờ | 4, 7 |
 | 6 | Bảng chủ tiệm: ô số liệu lớn, biểu đồ lượt đặt, bảng thợ, ô tìm khách, nút xuất file | Chủ tiệm | Số chạy lên khi mở trang | 4, 5, 7 |
 | 7 | Khung chat AI góc màn hình | Mọi người | Bong bóng chat, chấm "đang gõ" | 1 |
+| 8 | Đăng nhập, dùng chung cho khách, thợ và chủ tiệm | Mọi người | Ô đang gõ sáng viền | 2, 5 |
+| 9 | Viết đánh giá sau buổi làm: sao, ô chữ có in đậm và chèn link, xem trước trên trang tiệm | Khách | Sao sáng lên khi chọn | 4, 7 |
 
 ### 3.3 Chuyển động
 
