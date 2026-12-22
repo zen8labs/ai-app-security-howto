@@ -134,7 +134,7 @@ Cập nhật theo bản duyệt của agent bảo mật (kết quả duyệt (t�
 
 | Bài | Câu hỏi cần trả lời | Chỗ dễ kết luận sai |
 | :---: | :--- | :--- |
-| 1 | Key AI có nằm trong code gửi xuống trình duyệt, trong biến `NEXT_PUBLIC_`, trong lịch sử git không? | Tìm bằng `Ctrl+F` trên trang không thấy key trong code đã đóng gói. Tìm trong DevTools Sources và Network |
+| 1 | Key AI có nằm trong code gửi xuống trình duyệt, trong biến `NEXT_PUBLIC_`, trong lịch sử git không? Người lạ gọi thẳng đường chat trên server, không mở trang, có bị giới hạn số lần không? | Tìm bằng `Ctrl+F` trên trang không thấy key trong code đã đóng gói. Tìm trong DevTools Sources và Network. Key đã ở server chưa có nghĩa là hết lỗi: khung chat dành cho cả khách chưa đăng nhập, nên phải thử gọi liên tục |
 | 2 | Gọi thẳng API của Supabase bằng key công khai, không đăng nhập, có đọc hoặc sửa được bảng `bookings`, `customers`, `reviews` không? Khách thường tự đổi mình thành chủ tiệm được không? | Thử bằng hai tài khoản qua giao diện báo an toàn giả vì giao diện tự lọc. Dùng Security Advisor và đóng vai trong Table Editor |
 | 3 | (a) Mở đường dẫn trang "thanh toán thành công" với một lịch chưa trả cọc thì lịch có chuyển Paid không? (b) Gửi tới webhook một sự kiện đúng định dạng, có mã lịch thật, nhưng không có chữ ký hoặc sai chữ ký, thì lịch có chuyển Paid không? (c) Số tiền cọc có lấy từ trình duyệt không? | Kết luận theo trạng thái lịch sau khi gửi, không theo mã HTTP |
 | 4 | Khách A đổi mã lịch trên đường dẫn hoặc API thì có xem, đổi giờ, hủy được lịch của khách B không? Thợ A có xem được lịch và ghi chú của thợ B không? Link xác nhận hiện những gì với người chưa đăng nhập? | Kiểm tra cả Server Actions, không chỉ trang. Mã dài vẫn lộ khi link bị chia sẻ |
@@ -150,7 +150,7 @@ Mỗi ảnh động 3 khung của Dat quay trên màn hình nào. Huy xác nhậ
 
 | Bài | Khung 1: app chạy tốt | Khung 2: chỗ lỗi | Khung 3: hậu quả |
 | :---: | :--- | :--- | :--- |
-| 1 | Khung chat AI trả lời khách hỏi giá | Người lạ mở DevTools trên cùng trang, thấy key | Hóa đơn AI của chủ tiệm tăng vọt |
+| 1 | Khung chat AI trả lời khách hỏi giá | Người lạ mở DevTools trên cùng trang, thấy key. Nếu AI đã đặt key ở server: người lạ gọi thẳng đường chat hàng nghìn lần | Hóa đơn AI của chủ tiệm tăng vọt |
 | 2 | Lịch của tôi: khách chỉ thấy lịch của mình | Người lạ chưa đăng nhập lấy được cả bảng lịch hẹn | Tên, số điện thoại, giờ hẹn của mọi khách |
 | 3 | Khách trả cọc, lịch chuyển "Paid" | Người lạ gửi tin "đã thanh toán" giả | Lịch "Paid", giờ đẹp bị giữ, Stripe không có tiền |
 | 4 | Khách An mở lịch của mình, đường dẫn `/bookings/1042` | An đổi thành `1043` | Hiện lịch của Bình, kèm số điện thoại, ảnh mẫu và nút Hủy |

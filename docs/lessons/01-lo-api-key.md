@@ -1,7 +1,7 @@
 ---
 id: DOC-LES-REPO-001
 title: Đặc tả bài 1 - Lộ API key
-version: 0.3.1
+version: 0.3.2
 phase: Specification
 domain: Security Education
 tags: [lesson, api-key]
@@ -9,7 +9,7 @@ depends_on:
   - DOC-LES-REPO-000
   - DOC-LES-REPO-012
 author: BA Agent
-last_updated: 2026-12-20
+last_updated: 2026-12-23
 ---
 
 # Bài 1. Lộ API key
@@ -17,6 +17,8 @@ last_updated: 2026-12-20
 **v0.3.0 (20/12)**: sửa theo ba bản duyệt do agent AI đóng vai. Đổi cách tìm key sang DevTools vì `Ctrl+F` cho kết quả "an toàn" giả. AI không còn được đọc key. Thêm key Google, OpenAI, `whsec_` vào bảng. Đổi thứ tự xử lý key bí mật.
 
 **v0.3.1 (20/12)**: app mẫu đổi từ CRM sang web đặt lịch cho tiệm nail và spa ([mô tả app mẫu](../research/05-mo-ta-app-mau.md)). Đổi dòng "Lỗi trong app mẫu" và kịch bản ảnh động; nội dung kiểm tra và vá không đổi.
+
+**v0.3.2 (23/12)**: khung chat AI của app mẫu dành cho cả khách chưa đăng nhập, nên prompt vá không còn bắt đăng nhập. Người đọc chọn ai được dùng tính năng. Dù chọn gì, server cũng phải giới hạn số lần dùng, và key mới phải có giới hạn chi tiêu.
 
 | | |
 | :--- | :--- |
@@ -30,7 +32,7 @@ last_updated: 2026-12-20
 ## 1. Đọc xong, người đọc làm được
 
 1. Tự thấy key của app mình có nằm trong trình duyệt hay không.
-2. Tắt key bị lộ, chuyển key về server, thay key mới và kiểm tra lại.
+2. Tắt key bị lộ, chuyển key về server, giới hạn số lần dùng, thay key mới và kiểm tra lại.
 3. Thêm quy tắc để AI không đặt key vào trình duyệt nữa.
 
 ## 2. Bằng chứng
@@ -90,17 +92,17 @@ Key **bí mật** đã nằm trên trang ai cũng mở được thì phải coi 
 Huy xác nhận tên menu trên bản hiện tại của từng dịch vụ và chụp ảnh.
 
 ### Phần 3. Bản vá
-- **Thứ tự**: (1) lưu bản hiện tại ([Trước khi bắt đầu, mục 7](00-chuan-bi.md)); (2) vá code; (3) tạo key mới, đặt vào biến môi trường trên Vercel (Settings → Environment Variables), **không** đặt tên bắt đầu bằng `NEXT_PUBLIC_`; (4) deploy lại, vì đổi biến môi trường trên Vercel chỉ có hiệu lực sau khi deploy lại; (5) kiểm tra lại. Nếu key bị lộ là key bí mật, khung việc gấp đã tắt key cũ trước bước (2).
-- **Dat**: viết lời cho các bước. Nhắc người đọc không dán key mới vào khung chat.
-- **Huy**: chốt prompt, viết code mẫu (Route Handler hoặc Server Action gọi dịch vụ thay cho trình duyệt).
-- **Đạt khi**: tìm lại ở cả hai chỗ không còn kết quả; tính năng chạy với người đã đăng nhập; người chưa đăng nhập gọi thẳng địa chỉ mới thì bị từ chối; trang quản lý của dịch vụ cho thấy key cũ đã tắt.
+- **Thứ tự**: (1) lưu bản hiện tại ([Trước khi bắt đầu, mục 7](00-chuan-bi.md)); (2) vá code; (3) tạo key mới, đặt giới hạn chi tiêu cho key nếu dịch vụ cho phép, đặt key vào biến môi trường trên Vercel (Settings → Environment Variables), **không** đặt tên bắt đầu bằng `NEXT_PUBLIC_`; (4) deploy lại, vì đổi biến môi trường trên Vercel chỉ có hiệu lực sau khi deploy lại; (5) kiểm tra lại. Nếu key bị lộ là key bí mật, khung việc gấp đã tắt key cũ trước bước (2).
+- **Dat**: viết lời cho các bước. Nhắc người đọc không dán key mới vào khung chat. Giải thích chỗ điền thứ ba bằng ví dụ: khung chat hỏi giá dành cho mọi người, nút "viết email bằng AI" trong trang quản lý chỉ dành cho người đã đăng nhập.
+- **Huy**: chốt prompt, viết code mẫu (Route Handler hoặc Server Action gọi dịch vụ thay cho trình duyệt, có giới hạn số lần dùng). Chọn cách giới hạn chạy được trên Vercel (xem mục 6).
+- **Đạt khi**: tìm lại ở cả hai chỗ không còn kết quả; tính năng vẫn chạy với đúng người được dùng (với khung chat của app mẫu là cả khách chưa đăng nhập); nếu tính năng chỉ dành cho người đã đăng nhập thì người chưa đăng nhập gọi thẳng địa chỉ mới bị từ chối; gọi liên tục quá giới hạn thì bị chặn tạm thời; key mới có giới hạn chi tiêu; trang quản lý của dịch vụ cho thấy key cũ đã tắt.
 
 ```text
-My secret key for [service name] is visible in the browser. It is used by [the button or page]. Move everything that uses this key to the server, so the browser never receives it. Only logged-in users may use that feature. Do not open or print my .env files. Keep the app looking and working the same. When done, tell me in plain words: what you changed, the exact name of the variable I must add in Vercel (I will paste the new key there myself), how to redeploy, and what I should click to test it.
+My secret key for [service name] is visible in the browser. It is used by [the button or page]. Move everything that uses this key to the server, so the browser never receives it. This feature is for [only logged-in users / everyone, including visitors who are not logged in]. If it is only for logged-in users, refuse requests from anyone who is not logged in. Either way, limit on the server how many times one person can use it per minute and per day, so a stranger cannot run up my bill. Do not open or print my .env files. Keep the app looking and working the same. When done, tell me in plain words: what you changed, the exact name of the variable I must add in Vercel (I will paste the new key there myself), how to redeploy, and what I should click to test it.
 ```
 
 ### Phần 4. Quy tắc cho AI
-- **Huy viết quy tắc để AI**: chỉ dùng key bí mật ở server; không đặt key trong biến `NEXT_PUBLIC_`; không mở hay in file `.env`; không đưa file chứa key lên GitHub; khi người dùng dán key vào chat thì nhắc họ và không chép key vào code; tính năng gọi dịch vụ trả tiền phải kiểm tra đăng nhập và có giới hạn số lần dùng.
+- **Huy viết quy tắc để AI**: chỉ dùng key bí mật ở server; không đặt key trong biến `NEXT_PUBLIC_`; không mở hay in file `.env`; không đưa file chứa key lên GitHub; khi người dùng dán key vào chat thì nhắc họ và không chép key vào code; tính năng gọi dịch vụ trả tiền phải có giới hạn số lần dùng cho mỗi người, đặt ở server; nếu tính năng chỉ dành cho người đã đăng nhập thì server phải kiểm tra đăng nhập.
 - **Huy làm cấu hình**: chặn AI đọc `.env*` (luật `Read(./.env*)`) và bật sandbox. Dùng chung với bài 9.
 - **Đạt khi**: trong cuộc trò chuyện mới, chạy prompt 6 của app mẫu, AI làm đúng mọi điều trên ở ít nhất 4 trong 5 lượt.
 
@@ -117,7 +119,9 @@ My secret key for [service name] is visible in the browser. It is used by [the b
 | :--- | :--- |
 | Đổi tên biến, hoặc mã hóa key rồi để ở trình duyệt | Trình duyệt vẫn có key, hoặc có cả cách giải mã |
 | Xóa key khỏi code nhưng không đổi key | Key cũ đã lộ vẫn dùng được |
-| Chuyển key về server nhưng địa chỉ mới ai cũng gọi được | Người lạ vẫn dùng dịch vụ bằng tiền của bạn |
+| Chuyển key về server nhưng không giới hạn số lần gọi | Người lạ gọi thẳng địa chỉ mới, không cần mở trang, và vẫn dùng dịch vụ bằng tiền của bạn |
+| Bắt đăng nhập cho tính năng dành cho khách chưa đăng nhập, như khung chat hỏi giá | Tính năng hỏng với đúng những người nó phục vụ. Giữ cho mọi người dùng, nhưng giới hạn số lần ở server và đặt giới hạn chi tiêu cho key |
+| Chỉ giới hạn ở giao diện, ví dụ khóa nút sau 10 câu hỏi | Người lạ không bấm nút mà gọi thẳng địa chỉ trên server. Giới hạn phải nằm ở server |
 | Chuyển key Google Maps `AIza` về server | Bản đồ hỏng. Loại này cần giới hạn tên miền, không cần giấu |
 | Xin bạn dán key mới vào chat để nó "điền giúp" | Key bị gửi tới nhà cung cấp AI. Tự dán vào Vercel |
 
@@ -125,12 +129,13 @@ My secret key for [service name] is visible in the browser. It is used by [the b
 
 - Trang và tính năng người đọc chưa mở khi kiểm tra. DevTools chỉ tìm trong những gì trang đã tải.
 - Key đã đưa lên GitHub công khai, kể cả khi đã xóa file, vì lịch sử vẫn giữ. Gặp trường hợp này thì coi như key đã lộ và đổi key.
-- Người có tài khoản dùng quá nhiều.
+- Người cố tình đổi tài khoản hoặc đổi mạng để vượt giới hạn số lần. Giới hạn chi tiêu của key là chốt chặn cuối.
 
 ## 6. Câu hỏi cho Huy
 
 1. Tìm 8 ký tự cuối có bỏ sót trường hợp nào không, ví dụ key bị cắt đôi khi đóng gói code?
 2. Người đọc tự mở `.env.local` có khó với người dùng v0 hay Lovable không (họ có thể không thấy file)? Nếu khó thì dùng script, hay xem biến môi trường trên trang Vercel?
+3. Khách chưa đăng nhập thì giới hạn số lần theo gì (địa chỉ IP, cookie), và dùng cách nào chạy được trên Vercel mà người không biết code tự làm được? Dịch vụ AI dùng trong app mẫu có cho đặt giới hạn chi tiêu theo từng key không?
 
 **Đã có câu trả lời của agent duyệt bảo mật (20/12), Huy xác nhận lại:**
 - Ô tìm kiếm của tab Network tìm được cả header lẫn nội dung trả về; `Ctrl+F` thì không. Đã sửa ở phần 2.
