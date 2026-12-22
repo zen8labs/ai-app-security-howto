@@ -1,0 +1,545 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mẫu giao diện app mẫu: Petal Studio</title>
+<style>
+  :root{
+    --cream:#FBF6F1; --paper:#FFFFFF; --ink:#2B1E1A; --muted:#7A6A64; --line:#EDE3DB;
+    --rose:#C8644F; --rose-d:#A94F3C; --blush:#F4D6CF; --blush-2:#FBE9E4; --sage:#9BAF94; --sage-2:#E6EEE2; --gold:#E9C27A;
+    --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+    --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Inter,Roboto,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  body{font-family:var(--sans);color:var(--ink);background:#EFE7E0;padding:40px 48px 56px;width:1400px}
+  .doc-head{display:flex;justify-content:space-between;align-items:flex-end;margin-bottom:28px}
+  .doc-head h1{font-family:var(--serif);font-weight:600;font-size:34px;letter-spacing:-.3px}
+  .doc-head p{color:var(--muted);font-size:14px;margin-top:6px;max-width:720px;line-height:1.5}
+  .swatches{display:flex;gap:10px}
+  .sw{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:11px;color:var(--muted)}
+  .sw i{width:38px;height:38px;border-radius:12px;border:1px solid rgba(0,0,0,.06);display:block}
+  .row{display:flex;gap:40px;justify-content:space-between;margin-bottom:44px}
+  .shot{display:flex;flex-direction:column;gap:14px}
+  .cap{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+  .cap .n{width:24px;height:24px;border-radius:50%;background:var(--ink);color:#fff;font-size:12px;display:grid;place-items:center}
+  .cap .note{font-weight:400;color:var(--muted)}
+  .bug{font-size:11px;font-weight:600;background:#fff;border:1px solid #E5B8AE;color:var(--rose-d);padding:3px 8px;border-radius:99px}
+
+  /* Phone */
+  .phone{width:370px;height:760px;border-radius:46px;background:#1E1614;padding:11px;box-shadow:0 30px 60px -20px rgba(60,30,20,.35)}
+  .screen{width:100%;height:100%;border-radius:36px;background:var(--cream);overflow:hidden;position:relative;display:flex;flex-direction:column}
+  .status{height:40px;display:flex;justify-content:space-between;align-items:center;padding:0 26px;font-size:13px;font-weight:600;flex:none}
+  .island{width:96px;height:26px;background:#1E1614;border-radius:20px}
+  .pad{padding:0 20px}
+  .nav{display:flex;justify-content:space-between;align-items:center;padding:6px 20px 12px}
+  .logo{font-family:var(--serif);font-size:22px;font-weight:600;display:flex;align-items:center;gap:7px}
+  .logo b{width:22px;height:22px;border-radius:50% 50% 50% 4px;background:linear-gradient(135deg,var(--rose),var(--gold));display:inline-block;transform:rotate(45deg)}
+  .icon-btn{width:36px;height:36px;border-radius:12px;background:#fff;border:1px solid var(--line);display:grid;place-items:center}
+  .hero{margin:0 16px;border-radius:28px;height:250px;position:relative;overflow:hidden;
+        background:radial-gradient(120px 120px at 78% 28%,#F8C9B9 0,transparent 70%),radial-gradient(160px 140px at 20% 85%,#E8B3A6 0,transparent 70%),linear-gradient(150deg,#F6DDD3,#E9A893 60%,#D78672)}
+  .hero .bottle{position:absolute;right:34px;top:44px}
+  .hero .txt{position:absolute;left:20px;bottom:20px;right:20px;color:#fff}
+  .hero h2{font-family:var(--serif);font-size:30px;line-height:1.05;font-weight:600;text-shadow:0 1px 12px rgba(120,40,20,.25)}
+  .hero .cta{margin-top:14px;display:inline-flex;align-items:center;gap:8px;background:#fff;color:var(--ink);font-weight:600;font-size:14px;padding:11px 18px;border-radius:99px;box-shadow:0 8px 20px -8px rgba(80,20,10,.5)}
+  .meta{display:flex;gap:10px;align-items:center;font-size:13px;color:var(--muted);margin:14px 20px 4px}
+  .stars{color:#D9A441;letter-spacing:1px}
+  .sec-t{display:flex;justify-content:space-between;align-items:baseline;margin:16px 20px 10px}
+  .sec-t h3{font-family:var(--serif);font-size:19px;font-weight:600}
+  .sec-t a{font-size:12px;color:var(--rose);font-weight:600}
+  .cards{display:flex;gap:12px;padding:0 20px;overflow:hidden}
+  .svc{width:146px;flex:none;background:#fff;border-radius:22px;padding:8px;box-shadow:0 10px 24px -14px rgba(90,40,20,.35)}
+  .svc .img{height:96px;border-radius:16px;position:relative;overflow:hidden}
+  .svc h4{font-size:14px;margin:10px 4px 2px}
+  .svc p{font-size:12px;color:var(--muted);margin:0 4px 6px}
+  .g1{background:radial-gradient(40px 40px at 70% 30%,#fff7 0,transparent 70%),linear-gradient(135deg,#F3C6BA,#D9806B)}
+  .g2{background:radial-gradient(40px 40px at 30% 30%,#fff7 0,transparent 70%),linear-gradient(135deg,#E8DCF0,#B79AD1)}
+  .g3{background:radial-gradient(40px 40px at 60% 40%,#fff7 0,transparent 70%),linear-gradient(135deg,#DDEBD7,#93AE8B)}
+  .g4{background:radial-gradient(40px 40px at 40% 60%,#fff7 0,transparent 70%),linear-gradient(135deg,#F8E3BE,#E1AE5E)}
+  .nails{position:absolute;bottom:-6px;left:50%;transform:translateX(-50%);display:flex;gap:5px;align-items:flex-end}
+  .nails span{width:16px;border-radius:9px 9px 4px 4px;background:rgba(255,255,255,.85)}
+  .nails span::before{content:"";display:block;height:20px;border-radius:9px 9px 6px 6px;margin:2px;background:var(--c,#C8644F)}
+  .review{margin:14px 20px;background:#fff;border-radius:20px;padding:14px 16px;font-size:13px;line-height:1.45;box-shadow:0 10px 24px -16px rgba(90,40,20,.3)}
+  .review .who{display:flex;align-items:center;gap:8px;margin-top:10px;font-size:12px;color:var(--muted)}
+  .av{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;color:#fff;flex:none}
+  .fab{position:absolute;right:18px;bottom:24px;width:58px;height:58px;border-radius:50%;background:var(--ink);display:grid;place-items:center;box-shadow:0 14px 28px -10px rgba(40,20,10,.6)}
+  .fab::after{content:"";position:absolute;top:4px;right:4px;width:12px;height:12px;border-radius:50%;background:var(--rose);border:2px solid var(--cream)}
+
+  /* Booking step */
+  .top{display:flex;align-items:center;gap:12px;padding:4px 20px 0}
+  .progress{display:flex;gap:6px;padding:14px 20px 0}
+  .progress i{height:6px;border-radius:9px;flex:1;background:var(--line)}
+  .progress i.on{background:linear-gradient(90deg,var(--rose),#DE8B6F)}
+  .step-l{font-size:12px;color:var(--muted);padding:8px 20px 0;font-weight:600;letter-spacing:.3px;text-transform:uppercase}
+  .h-big{font-family:var(--serif);font-size:27px;font-weight:600;padding:4px 20px 12px}
+  .chip{margin:0 20px;display:flex;align-items:center;gap:12px;background:#fff;border-radius:18px;padding:10px;border:1px solid var(--line)}
+  .chip .img{width:46px;height:46px;border-radius:13px}
+  .chip b{font-size:14px;display:block}
+  .chip span{font-size:12px;color:var(--muted)}
+  .staff{display:flex;gap:14px;padding:16px 20px 4px}
+  .st{display:flex;flex-direction:column;align-items:center;gap:6px;font-size:12px;color:var(--muted)}
+  .st .av{width:52px;height:52px;font-size:17px}
+  .st.on .av{box-shadow:0 0 0 3px var(--cream),0 0 0 5px var(--rose)}
+  .st.on{color:var(--ink);font-weight:600}
+  .days{display:flex;gap:8px;padding:14px 20px 4px}
+  .day{flex:1;border-radius:18px;background:#fff;border:1px solid var(--line);text-align:center;padding:10px 0;font-size:11px;color:var(--muted)}
+  .day b{display:block;font-size:18px;color:var(--ink);margin-top:2px}
+  .day.on{background:var(--ink);border-color:var(--ink);color:#E9D9D2}
+  .day.on b{color:#fff}
+  .day .dot{width:5px;height:5px;border-radius:50%;background:var(--sage);margin:5px auto 0}
+  .times{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;padding:12px 20px}
+  .t{border-radius:14px;background:#fff;border:1px solid var(--line);text-align:center;padding:12px 0;font-size:14px;font-weight:600}
+  .t.off{color:#C9BCB5;text-decoration:line-through;background:transparent}
+  .t.on{background:var(--rose);border-color:var(--rose);color:#fff;box-shadow:0 10px 22px -8px rgba(200,100,79,.8);transform:translateY(-2px)}
+  .sticky{margin-top:auto;background:#fff;border-top:1px solid var(--line);padding:14px 20px 26px;display:flex;justify-content:space-between;align-items:center}
+  .sticky small{display:block;font-size:12px;color:var(--muted)}
+  .sticky b{font-size:18px}
+  .btn{background:var(--ink);color:#fff;font-weight:600;font-size:14px;padding:13px 22px;border-radius:99px}
+
+  /* My booking */
+  .hello{padding:6px 20px 0;font-size:13px;color:var(--muted)}
+  .bk{margin:12px 16px 0;border-radius:26px;background:linear-gradient(160deg,#fff,#FFF6F2);border:1px solid var(--line);padding:16px;box-shadow:0 16px 30px -20px rgba(90,40,20,.4)}
+  .bk .when{display:flex;justify-content:space-between;align-items:flex-start}
+  .bk .date{font-family:var(--serif);font-size:24px;font-weight:600;line-height:1.1}
+  .pill{font-size:11px;font-weight:700;padding:5px 10px;border-radius:99px;background:var(--sage-2);color:#4F6B47;white-space:nowrap}
+  .count{display:flex;gap:8px;margin:12px 0}
+  .count div{flex:1;background:var(--blush-2);border-radius:14px;text-align:center;padding:8px 0;font-size:10px;color:var(--muted);text-transform:uppercase;letter-spacing:.4px}
+  .count b{display:block;font-size:20px;color:var(--rose-d);font-family:var(--serif)}
+  .bk .line{display:flex;align-items:center;gap:10px;font-size:13px;padding:6px 0}
+  .thumbs{display:flex;gap:8px;margin:8px 0 12px}
+  .thumbs i{width:54px;height:54px;border-radius:14px;position:relative;overflow:hidden;display:block}
+  .url{font-family:ui-monospace,Menlo,monospace;font-size:11px;color:var(--muted);background:#F5EEE8;border-radius:8px;padding:5px 8px;display:inline-block}
+  .acts{display:flex;gap:8px;margin-top:12px}
+  .acts span{flex:1;text-align:center;border-radius:99px;padding:10px 0;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff}
+  .chat{position:absolute;left:12px;right:12px;bottom:14px;background:#fff;border-radius:26px;box-shadow:0 24px 50px -16px rgba(40,20,10,.45);overflow:hidden}
+  .chat .ch{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--ink);color:#fff;font-size:13px;font-weight:600}
+  .chat .ch small{display:block;font-weight:400;font-size:11px;color:#CBB9B1}
+  .msgs{padding:12px 12px 6px;display:flex;flex-direction:column;gap:8px;font-size:13px;line-height:1.4}
+  .m{max-width:82%;padding:9px 12px;border-radius:18px}
+  .m.ai{background:var(--blush-2);border-bottom-left-radius:6px}
+  .m.me{background:var(--rose);color:#fff;align-self:flex-end;border-bottom-right-radius:6px}
+  .typing{display:flex;gap:4px;padding:10px 12px;background:var(--blush-2);border-radius:18px;width:54px}
+  .typing i{width:6px;height:6px;border-radius:50%;background:#C99A8D;display:block}
+  .typing i:nth-child(2){opacity:.6}.typing i:nth-child(3){opacity:.3}
+  .inp{margin:6px 12px 12px;border:1px solid var(--line);border-radius:99px;padding:10px 14px;font-size:13px;color:#B3A49D;display:flex;justify-content:space-between}
+
+  /* Desktop */
+  .desk{width:1304px;border-radius:20px;background:#fff;box-shadow:0 30px 60px -24px rgba(60,30,20,.35);overflow:hidden}
+  .bar{height:42px;background:#F4ECE6;display:flex;align-items:center;gap:8px;padding:0 16px}
+  .bar i{width:11px;height:11px;border-radius:50%;display:block;background:#E2D2C8}
+  .bar .addr{margin-left:18px;background:#fff;border-radius:8px;padding:5px 14px;font-family:ui-monospace,Menlo,monospace;font-size:12px;color:var(--muted);width:420px}
+  .app{display:flex;min-height:560px;background:var(--cream)}
+  .side{width:220px;background:#fff;border-right:1px solid var(--line);padding:22px 16px;display:flex;flex-direction:column;gap:4px}
+  .side .logo{margin:0 8px 22px}
+  .side a{display:flex;align-items:center;gap:10px;font-size:14px;padding:10px 12px;border-radius:12px;color:var(--muted)}
+  .side a.on{background:var(--blush-2);color:var(--rose-d);font-weight:600}
+  .side a i{width:16px;height:16px;border-radius:5px;border:2px solid currentColor;display:block;opacity:.7}
+  .side .me{margin-top:auto;display:flex;align-items:center;gap:10px;font-size:13px;padding:10px 8px;border-top:1px solid var(--line)}
+  .main{flex:1;padding:24px 28px}
+  .mtop{display:flex;justify-content:space-between;align-items:center;margin-bottom:20px}
+  .mtop h2{font-family:var(--serif);font-size:28px;font-weight:600}
+  .mtop p{font-size:13px;color:var(--muted);margin-top:2px}
+  .tools{display:flex;gap:10px;align-items:center}
+  .search{width:340px;background:#fff;border:1px solid var(--line);border-radius:99px;padding:10px 16px;font-size:13px;color:#A8988F}
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .kpi{background:#fff;border-radius:20px;padding:16px 18px;border:1px solid var(--line)}
+  .kpi small{font-size:12px;color:var(--muted)}
+  .kpi b{display:block;font-family:var(--serif);font-size:30px;font-weight:600;margin:6px 0 4px}
+  .up{font-size:12px;font-weight:600;color:#4F7A45}
+  .dn{font-size:12px;font-weight:600;color:var(--rose-d)}
+  .grid2{display:grid;grid-template-columns:1.35fr 1fr;gap:16px}
+  .panel{background:#fff;border-radius:20px;padding:18px;border:1px solid var(--line)}
+  .panel h4{font-size:14px;margin-bottom:12px;display:flex;justify-content:space-between}
+  .panel h4 span{font-weight:400;color:var(--muted);font-size:12px}
+  table{width:100%;border-collapse:collapse;font-size:13px}
+  th{text-align:left;font-weight:500;color:var(--muted);font-size:12px;padding:0 0 8px}
+  td{padding:9px 0;border-top:1px solid #F3ECE6}
+  td .who{display:flex;align-items:center;gap:8px;font-weight:600}
+  .barx{height:6px;border-radius:9px;background:#F3E6E0;width:90px;overflow:hidden}
+  .barx i{display:block;height:100%;background:var(--rose);border-radius:9px}
+  .legend{display:flex;gap:16px;font-size:12px;color:var(--muted);margin-top:8px}
+  .legend i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+  .foot{font-size:12.5px;color:var(--muted);line-height:1.55;margin-top:6px}
+
+  /* Step 1 */
+  .tabs{display:flex;gap:8px;padding:2px 20px 12px}
+  .tab{font-size:13px;font-weight:600;padding:8px 14px;border-radius:99px;background:#fff;border:1px solid var(--line);color:var(--muted)}
+  .tab.on{background:var(--ink);border-color:var(--ink);color:#fff}
+  .list{display:flex;flex-direction:column;gap:10px;padding:0 16px}
+  .item{display:flex;align-items:center;gap:12px;background:#fff;border-radius:20px;padding:9px;border:1.5px solid transparent;box-shadow:0 8px 20px -16px rgba(90,40,20,.45)}
+  .item .img{width:62px;height:62px;border-radius:15px;flex:none;position:relative;overflow:hidden}
+  .item b{font-size:14px;display:block}
+  .item small{font-size:12px;color:var(--muted)}
+  .item .pr{margin-left:auto;text-align:right;font-weight:700;font-size:14px;padding-right:4px}
+  .item .ck{width:24px;height:24px;border-radius:50%;border:1.5px solid #DCCDC4;margin:6px 0 0 auto;display:grid;place-items:center}
+  .item.on{border-color:var(--rose);background:#FFF8F5}
+  .item.on .ck{background:var(--rose);border-color:var(--rose)}
+  .tag{font-size:10px;font-weight:700;color:#8A6A1F;background:#FBEFD6;padding:2px 7px;border-radius:99px;margin-left:6px;vertical-align:1px}
+  /* Step 3 */
+  .sum{margin:0 16px;background:var(--ink);color:#fff;border-radius:20px;padding:14px 16px;display:flex;gap:12px;align-items:center}
+  .sum .img{width:44px;height:44px;border-radius:12px}
+  .sum b{font-size:14px;display:block}
+  .sum span{font-size:12px;color:#D9C8C0}
+  .field{margin:10px 16px 0}
+  .field label{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;display:block;margin:0 0 5px 4px}
+  .field div{background:#fff;border:1px solid var(--line);border-radius:14px;padding:11px 14px;font-size:14px}
+  .field div.ph{color:#B3A49D}
+  .ups{display:flex;gap:8px}
+  .ups i{width:64px;height:64px;border-radius:14px;display:block;position:relative;overflow:hidden}
+  .ups .add{border:1.5px dashed #D9B9AE;background:#FFF8F5;display:grid;place-items:center;color:var(--rose);font-size:24px;font-style:normal}
+  .hint{font-size:11px;color:var(--muted);margin:6px 0 0 4px}
+  .pay{margin-top:auto;padding:12px 16px 24px;background:#fff;border-top:1px solid var(--line)}
+  .pay .row2{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:10px}
+  .pay .row2 b{color:var(--ink)}
+  .pay .big{background:var(--rose);color:#fff;border-radius:99px;text-align:center;padding:14px 0;font-weight:700;font-size:15px;box-shadow:0 12px 24px -10px rgba(200,100,79,.8)}
+  .pay .sec{text-align:center;font-size:11px;color:var(--muted);margin-top:8px}
+  /* Confirmation */
+  .conf{flex:1;display:flex;flex-direction:column;align-items:center;padding:6px 20px 0;position:relative}
+  .confetti{position:absolute;inset:0 0 auto 0;height:260px;pointer-events:none}
+  .okc{width:92px;height:92px;border-radius:50%;background:radial-gradient(circle at 35% 30%,#E08B74,var(--rose));display:grid;place-items:center;margin-top:34px;box-shadow:0 0 0 12px #F8E0D8,0 0 0 24px #FBEDE8}
+  .conf h2{font-family:var(--serif);font-size:32px;font-weight:600;margin-top:30px}
+  .conf p{font-size:14px;color:var(--muted);text-align:center;margin-top:6px;line-height:1.45}
+  .ccard{width:100%;background:#fff;border-radius:22px;padding:14px 16px;margin-top:18px;border:1px solid var(--line)}
+  .ccard .r{display:flex;justify-content:space-between;font-size:13px;padding:7px 0;border-bottom:1px solid #F3ECE6}
+  .ccard .r:last-child{border:0}
+  .ccard .r span{color:var(--muted)}
+  .link{width:100%;display:flex;align-items:center;gap:8px;margin-top:12px;background:#F5EEE8;border-radius:14px;padding:8px 8px 8px 12px}
+  .link code{font-family:ui-monospace,Menlo,monospace;font-size:11.5px;color:var(--muted);flex:1}
+  .link span{background:#fff;border-radius:10px;padding:6px 10px;font-size:12px;font-weight:700}
+  .two{width:100%;display:flex;gap:8px;margin-top:14px}
+  .two span{flex:1;text-align:center;padding:12px 0;border-radius:99px;font-size:13px;font-weight:600}
+  /* Staff schedule */
+  .sched{display:grid;grid-template-columns:1fr 360px;gap:16px}
+  .tl{background:#fff;border-radius:20px;border:1px solid var(--line);padding:16px 18px;position:relative}
+  .tl .hr{display:flex;align-items:flex-start;height:64px;border-top:1px solid #F3ECE6;font-size:11.5px;color:var(--muted)}
+  .tl .hr span{width:54px;margin-top:-8px;background:#fff;padding-right:6px}
+  .ev{position:absolute;left:80px;right:18px;border-radius:14px;padding:6px 12px;font-size:12.5px;display:flex;justify-content:space-between;align-items:flex-start}
+  .ev b{display:block;font-size:13.5px;margin-bottom:2px}
+  .ev.a{background:#FBE3DC;border-left:4px solid var(--rose)}
+  .ev.b{background:#EFE6F7;border-left:4px solid #8F6FB3}
+  .ev.c{background:#E6EEE2;border-left:4px solid #7E9B75}
+  .ev.d{background:#FBF0DA;border-left:4px solid #D9A441}
+  .ev.sel{box-shadow:0 0 0 2px var(--ink);}
+  .now{position:absolute;left:72px;right:18px;height:2px;background:var(--rose)}
+  .now::before{content:"";position:absolute;left:-5px;top:-4px;width:10px;height:10px;border-radius:50%;background:var(--rose)}
+  .now em{position:absolute;right:0;top:-18px;font-style:normal;font-size:11px;font-weight:700;color:var(--rose)}
+  .detail{background:#fff;border-radius:20px;border:1px solid var(--line);padding:18px}
+  .detail .head{display:flex;gap:12px;align-items:center}
+  .detail .head .av{width:46px;height:46px;font-size:17px}
+  .detail h5{font-size:16px}
+  .detail .sub{font-size:12.5px;color:var(--muted)}
+  .detail .lbl{font-size:11px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.4px;margin:16px 0 6px}
+  .snote{background:#FFF6E6;border:1px solid #F1DDB5;border-radius:14px;padding:10px 12px;font-size:13px;line-height:1.45}
+  .snote small{display:block;color:var(--muted);font-size:11.5px;margin-top:4px}
+  .hist{font-size:13px}
+  .hist div{display:flex;justify-content:space-between;padding:6px 0;border-bottom:1px solid #F3ECE6}
+  .hist div span{color:var(--muted)}
+  .dayhead{display:flex;align-items:center;gap:10px}
+  .dayhead .pg{display:flex;gap:6px}
+  .dayhead .pg span{width:34px;height:34px;border-radius:10px;border:1px solid var(--line);background:#fff;display:grid;place-items:center;font-size:14px}
+</style>
+</head>
+<body>
+
+<div class="doc-head">
+  <div>
+    <h1>Petal Studio: mẫu giao diện app mẫu</h1>
+    <p>Hướng giao diện cho app đặt lịch mà Huy vibecode (research/05, mục 3). Tên tiệm, tên người và số liệu đều hư cấu. Ảnh thật sẽ thay các khối màu. Nhãn đỏ dưới mỗi màn hình cho biết lỗi của bài nào có thể nằm ở đó.</p>
+  </div>
+  <div class="swatches">
+    <div class="sw"><i style="background:#FBF6F1"></i>Nền</div>
+    <div class="sw"><i style="background:#2B1E1A"></i>Chữ</div>
+    <div class="sw"><i style="background:#C8644F"></i>Chính</div>
+    <div class="sw"><i style="background:#F4D6CF"></i>Phấn</div>
+    <div class="sw"><i style="background:#9BAF94"></i>Lá</div>
+    <div class="sw"><i style="background:#E9C27A"></i>Vàng</div>
+  </div>
+</div>
+
+<div class="row">
+  <!-- 1. Home -->
+  <div class="shot">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+      <div class="nav">
+        <div class="logo"><b></b>Petal</div>
+        <div class="icon-btn"><svg width="16" height="12"><rect width="16" height="2" rx="1" fill="#2B1E1A"/><rect y="5" width="11" height="2" rx="1" fill="#2B1E1A"/><rect y="10" width="16" height="2" rx="1" fill="#2B1E1A"/></svg></div>
+      </div>
+      <div class="hero">
+        <svg class="bottle" width="70" height="110" viewBox="0 0 70 110"><rect x="25" y="0" width="20" height="38" rx="5" fill="#2B1E1A" opacity=".85"/><rect x="8" y="34" width="54" height="72" rx="18" fill="#fff" opacity=".35"/><rect x="14" y="48" width="42" height="52" rx="14" fill="#B44A36" opacity=".85"/><ellipse cx="26" cy="62" rx="5" ry="9" fill="#fff" opacity=".45"/></svg>
+        <div class="txt">
+          <h2>Nails that<br>feel like you.</h2>
+          <span class="cta">Book a visit <svg width="14" height="10"><path d="M1 5h11M8 1l4 4-4 4" stroke="#2B1E1A" stroke-width="1.8" fill="none" stroke-linecap="round"/></svg></span>
+        </div>
+      </div>
+      <div class="meta"><span class="stars">★★★★★</span><b style="color:var(--ink)">4.9</b> · 128 reviews · Open today 9–19</div>
+      <div class="sec-t"><h3>Services</h3><a>See all 8</a></div>
+      <div class="cards">
+        <div class="svc"><div class="img g1"><div class="nails"><span style="height:46px;--c:#B44A36"></span><span style="height:58px;--c:#B44A36"></span><span style="height:52px;--c:#B44A36"></span></div></div><h4>Gel manicure</h4><p>45 min · $35</p></div>
+        <div class="svc"><div class="img g2"><div class="nails"><span style="height:46px;--c:#7E5AA6"></span><span style="height:58px;--c:#E9C27A"></span><span style="height:52px;--c:#7E5AA6"></span></div></div><h4>Nail art</h4><p>60 min · $50</p></div>
+        <div class="svc"><div class="img g3"></div><h4>Spa pedicure</h4><p>50 min · $45</p></div>
+      </div>
+      <div class="review">"Linh did the <b>prettiest</b> chrome set I've ever had. Booking took 30 seconds."
+        <div class="who"><span class="av" style="background:#9BAF94">H</span>Hannah P. · <span class="stars">★★★★★</span></div>
+      </div>
+      <div class="fab"><svg width="24" height="22" viewBox="0 0 24 22"><path d="M3 2h18a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H9l-5 4v-4H3a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2z" fill="#fff"/><circle cx="8" cy="9.5" r="1.4" fill="#2B1E1A"/><circle cx="12" cy="9.5" r="1.4" fill="#2B1E1A"/><circle cx="16" cy="9.5" r="1.4" fill="#2B1E1A"/></svg></div>
+    </div></div>
+    <div class="cap"><span class="n">1</span>Trang tiệm <span class="note">· mọi người</span></div>
+    <div class="cap"><span class="bug">Bài 2: bảng mở cho người lạ</span><span class="bug">Bài 7: đánh giá</span></div>
+  </div>
+
+  <!-- 2. Booking step -->
+  <div class="shot">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+      <div class="top"><div class="icon-btn"><svg width="10" height="14"><path d="M8 1L2 7l6 6" stroke="#2B1E1A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div></div>
+      <div class="progress"><i class="on"></i><i class="on"></i><i></i></div>
+      <div class="step-l">Step 2 of 3</div>
+      <div class="h-big">Pick your artist &amp; time</div>
+      <div class="chip"><div class="img g2"></div><div><b>Nail art</b><span>60 min · $50</span></div><span style="margin-left:auto;font-weight:600;color:var(--rose)">Change</span></div>
+      <div class="staff">
+        <div class="st on"><span class="av" style="background:linear-gradient(135deg,#D9806B,#C8644F)">L</span>Linh</div>
+        <div class="st"><span class="av" style="background:linear-gradient(135deg,#B79AD1,#8F6FB3)">M</span>Mai</div>
+        <div class="st"><span class="av" style="background:linear-gradient(135deg,#A9C1A1,#7E9B75)">A</span>Ana</div>
+        <div class="st"><span class="av" style="background:linear-gradient(135deg,#EED19A,#D9A441)">J</span>Joy</div>
+        <div class="st"><span class="av" style="background:#fff;color:var(--muted);border:1px dashed #D5C6BD">?</span>Any</div>
+      </div>
+      <div class="days">
+        <div class="day">Mon<b>21</b><div class="dot"></div></div>
+        <div class="day on">Tue<b>22</b><div class="dot" style="background:var(--gold)"></div></div>
+        <div class="day">Wed<b>23</b><div class="dot"></div></div>
+        <div class="day">Thu<b>24</b><div class="dot" style="opacity:0"></div></div>
+        <div class="day">Fri<b>25</b><div class="dot"></div></div>
+      </div>
+      <div class="times">
+        <div class="t">9:00</div><div class="t off">9:30</div><div class="t">10:00</div>
+        <div class="t on">10:30</div><div class="t off">11:30</div><div class="t">13:00</div>
+        <div class="t">14:30</div><div class="t">15:30</div><div class="t off">17:00</div>
+      </div>
+      <div style="margin:4px 20px 0;display:flex;gap:10px;align-items:center;background:var(--sage-2);border-radius:16px;padding:11px 14px;font-size:12.5px;color:#4F6B47"><span style="font-size:15px">✓</span>Free to change or cancel up to 24 hours before. Pay the rest at the studio.</div>
+      <div class="sticky"><div><small>Deposit today (20%)</small><b>$10.00</b></div><span class="btn">Continue →</span></div>
+    </div></div>
+    <div class="cap"><span class="n">2</span>Đặt lịch, bước 2 trên 3 <span class="note">· khách</span></div>
+    <div class="cap"><span class="bug">Bài 3: trả cọc</span><span class="bug">Bài 6: ảnh mẫu ở bước 3</span></div>
+  </div>
+
+  <!-- 3. My booking + chat -->
+  <div class="shot">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+      <div class="nav"><div class="logo"><b></b>Petal</div><span class="av" style="width:36px;height:36px;background:#9BAF94">H</span></div>
+      <div class="hello">Hi Hannah, your next visit</div>
+      <div class="bk">
+        <div class="when"><div class="date">Tue, Dec 22<br>10:30</div><span class="pill">● Deposit paid</span></div>
+        <div class="count"><div><b>2</b>days</div><div><b>04</b>hours</div><div><b>18</b>min</div></div>
+        <div class="line"><span class="av" style="background:linear-gradient(135deg,#D9806B,#C8644F)">L</span>Nail art with <b>Linh</b> · 60 min</div>
+        <div class="thumbs"><i class="g2"></i><i class="g1"></i><i class="g4"></i></div>
+        <span class="url">localhost:3000/bookings/1042</span>
+      </div>
+      <div class="chat">
+        <div class="ch"><span class="av" style="background:linear-gradient(135deg,var(--rose),var(--gold))">✦</span><div>Petal assistant<small>Usually replies instantly</small></div></div>
+        <div class="msgs">
+          <div class="m me">How much is a gel manicure?</div>
+          <div class="m ai">A gel manicure is <b>$35</b> and takes about 45 minutes. Want me to find you a time this week?</div>
+          <div class="typing"><i></i><i></i><i></i></div>
+        </div>
+        <div class="inp">Ask about services, prices…<span style="color:var(--rose)">➤</span></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n">3</span>Lịch của tôi và khung chat AI <span class="note">· khách</span></div>
+    <div class="cap"><span class="bug">Bài 1: key AI</span><span class="bug">Bài 4: đổi số 1042</span></div>
+  </div>
+</div>
+
+<!-- 4. Owner dashboard -->
+<div class="shot">
+  <div class="desk">
+    <div class="bar"><i></i><i></i><i></i><span class="addr">localhost:3000/owner</span></div>
+    <div class="app">
+      <div class="side">
+        <div class="logo"><b></b>Petal</div>
+        <a class="on"><i></i>Overview</a>
+        <a><i></i>Bookings</a>
+        <a><i></i>Staff</a>
+        <a><i></i>Customers</a>
+        <a><i></i>Reviews</a>
+        <a><i></i>Services</a>
+        <div class="me"><span class="av" style="background:var(--ink)">R</span><div><b>Rosa</b><br><span style="color:var(--muted);font-size:12px">Owner</span></div></div>
+      </div>
+      <div class="main">
+        <div class="mtop">
+          <div><h2>Good morning, Rosa</h2><p>Week of Dec 14 – 20 · everything at Petal Studio</p></div>
+          <div class="tools"><div class="search">⌕&nbsp; Search customers by name, phone or note</div><span class="btn">Export customers</span></div>
+        </div>
+        <div class="kpis">
+          <div class="kpi"><small>Revenue this week</small><b>$4,280</b><span class="up">▲ 12% vs last week</span></div>
+          <div class="kpi"><small>Bookings</small><b>86</b><span class="up">▲ 9 more</span></div>
+          <div class="kpi"><small>Deposits paid</small><b>92%</b><span class="up">▲ 3 pts</span></div>
+          <div class="kpi"><small>Cancellations</small><b>4</b><span class="dn">▼ 2 fewer</span></div>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h4>Bookings per day <span>last 14 days</span></h4>
+            <svg width="100%" height="200" viewBox="0 0 620 200" preserveAspectRatio="none">
+              <g fill="#F4D6CF">
+                <rect x="6" y="110" width="30" height="80" rx="7"/><rect x="50" y="96" width="30" height="94" rx="7"/><rect x="94" y="120" width="30" height="70" rx="7"/><rect x="138" y="84" width="30" height="106" rx="7"/><rect x="182" y="60" width="30" height="130" rx="7"/><rect x="226" y="40" width="30" height="150" rx="7"/><rect x="270" y="130" width="30" height="60" rx="7"/>
+              </g>
+              <g fill="#C8644F">
+                <rect x="314" y="100" width="30" height="90" rx="7"/><rect x="358" y="88" width="30" height="102" rx="7"/><rect x="402" y="104" width="30" height="86" rx="7"/><rect x="446" y="70" width="30" height="120" rx="7"/><rect x="490" y="44" width="30" height="146" rx="7"/><rect x="534" y="22" width="30" height="168" rx="7"/><rect x="578" y="116" width="30" height="74" rx="7"/>
+              </g>
+              <line x1="0" y1="190.5" x2="620" y2="190.5" stroke="#EDE3DB"/>
+            </svg>
+            <div class="legend"><span><i style="background:#F4D6CF"></i>Last week</span><span><i style="background:#C8644F"></i>This week</span><span style="margin-left:auto">Busiest: Saturday</span></div>
+          </div>
+          <div class="panel">
+            <h4>Staff this week <span>revenue</span></h4>
+            <table>
+              <tr><th>Artist</th><th>Bookings</th><th>Revenue</th><th></th></tr>
+              <tr><td><span class="who"><span class="av" style="background:linear-gradient(135deg,#D9806B,#C8644F)">L</span>Linh</span></td><td>27</td><td>$1,420</td><td><div class="barx"><i style="width:100%"></i></div></td></tr>
+              <tr><td><span class="who"><span class="av" style="background:linear-gradient(135deg,#B79AD1,#8F6FB3)">M</span>Mai</span></td><td>22</td><td>$1,150</td><td><div class="barx"><i style="width:81%"></i></div></td></tr>
+              <tr><td><span class="who"><span class="av" style="background:linear-gradient(135deg,#A9C1A1,#7E9B75)">A</span>Ana</span></td><td>20</td><td>$960</td><td><div class="barx"><i style="width:68%"></i></div></td></tr>
+              <tr><td><span class="who"><span class="av" style="background:linear-gradient(135deg,#EED19A,#D9A441)">J</span>Joy</span></td><td>17</td><td>$750</td><td><div class="barx"><i style="width:53%"></i></div></td></tr>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cap"><span class="n">4</span>Bảng chủ tiệm <span class="note">· chỉ chủ tiệm, trên máy tính</span>
+    <span class="bug">Bài 4, 5: thợ gõ thẳng /owner</span><span class="bug">Bài 7: ô tìm khách</span></div>
+
+</div>
+
+<div class="row" style="margin-top:44px">
+  <!-- 5. Step 1 -->
+  <div class="shot">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+      <div class="top"><div class="icon-btn"><svg width="10" height="14"><path d="M8 1L2 7l6 6" stroke="#2B1E1A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div></div>
+      <div class="progress"><i class="on"></i><i></i><i></i></div>
+      <div class="step-l">Step 1 of 3</div>
+      <div class="h-big">What are we doing today?</div>
+      <div class="tabs"><span class="tab on">All</span><span class="tab">Hands</span><span class="tab">Feet</span><span class="tab">Lashes</span></div>
+      <div class="list">
+        <div class="item"><div class="img g1"><div class="nails" style="transform:translateX(-50%) scale(.7);transform-origin:bottom"><span style="height:46px;--c:#B44A36"></span><span style="height:58px;--c:#B44A36"></span><span style="height:52px;--c:#B44A36"></span></div></div><div><b>Gel manicure</b><small>45 min · lasts 3 weeks</small></div><div class="pr">$35<div class="ck"></div></div></div>
+        <div class="item on"><div class="img g2"><div class="nails" style="transform:translateX(-50%) scale(.7);transform-origin:bottom"><span style="height:46px;--c:#7E5AA6"></span><span style="height:58px;--c:#E9C27A"></span><span style="height:52px;--c:#7E5AA6"></span></div></div><div><b>Nail art <span class="tag">Popular</span></b><small>60 min · your design</small></div><div class="pr">$50<div class="ck"><svg width="12" height="10"><path d="M1 5l3.5 3.5L11 1" stroke="#fff" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div></div></div>
+        <div class="item"><div class="img g3"></div><div><b>Spa pedicure</b><small>50 min · scrub &amp; massage</small></div><div class="pr">$45<div class="ck"></div></div></div>
+        <div class="item"><div class="img g4"></div><div><b>Lash lift</b><small>60 min · tint included</small></div><div class="pr">$60<div class="ck"></div></div></div>
+      </div>
+      <div class="sticky"><div><small>1 service · 60 min</small><b>$50.00</b></div><span class="btn">Next →</span></div>
+    </div></div>
+    <div class="cap"><span class="n">5</span>Đặt lịch, bước 1 trên 3 <span class="note">· khách</span></div>
+    <div class="cap"><span class="bug">Bài 3: giá phải lấy ở server</span></div>
+  </div>
+
+  <!-- 6. Step 3 -->
+  <div class="shot">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+      <div class="top"><div class="icon-btn"><svg width="10" height="14"><path d="M8 1L2 7l6 6" stroke="#2B1E1A" stroke-width="2" fill="none" stroke-linecap="round"/></svg></div></div>
+      <div class="progress"><i class="on"></i><i class="on"></i><i class="on"></i></div>
+      <div class="step-l">Step 3 of 3</div>
+      <div class="h-big" style="padding-bottom:10px">Almost done</div>
+      <div class="sum"><div class="img g2"></div><div><b>Nail art with Linh</b><span>Tue, Dec 22 · 10:30 – 11:30</span></div></div>
+      <div class="field"><label>Your name</label><div>Hannah Park</div></div>
+      <div class="field"><label>Phone</label><div>+1 555-0142</div></div>
+      <div class="field"><label>Inspiration photos</label>
+        <div style="background:transparent;border:0;padding:0" class="ups"><i class="g2"></i><i class="g1"></i><i class="add">+</i></div>
+        <div class="hint" style="background:transparent;border:0;padding:0;font-size:11px">JPG or PNG, up to 5 MB each. Only you and your artist can see them.</div>
+      </div>
+      <div class="field"><label>Anything we should know?</label><div class="ph">Allergies, nail length, colors you love…</div></div>
+      <div class="pay">
+        <div class="row2"><span>Deposit today (20%)</span><b>$10.00</b></div>
+        <div class="big">🔒&nbsp; Pay $10 deposit</div>
+        <div class="sec">Card payment in test mode · rest paid at the studio</div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n">6</span>Đặt lịch, bước 3 trên 3 <span class="note">· khách</span></div>
+    <div class="cap"><span class="bug">Bài 6: ảnh mẫu</span><span class="bug">Bài 3: trả cọc</span></div>
+  </div>
+
+  <!-- 7. Confirmation -->
+  <div class="shot">
+    <div class="phone"><div class="screen">
+      <div class="status"><span>9:41</span><span class="island"></span><span>●●● 100%</span></div>
+      <div class="conf">
+        <svg class="confetti" viewBox="0 0 348 260">
+          <g opacity=".9">
+            <rect x="30" y="40" width="8" height="14" rx="2" fill="#C8644F" transform="rotate(20 34 47)"/>
+            <rect x="80" y="18" width="7" height="12" rx="2" fill="#E9C27A" transform="rotate(-30 83 24)"/>
+            <circle cx="120" cy="70" r="4" fill="#9BAF94"/>
+            <rect x="250" y="30" width="8" height="14" rx="2" fill="#B79AD1" transform="rotate(35 254 37)"/>
+            <circle cx="300" cy="80" r="5" fill="#E9C27A"/>
+            <rect x="290" y="150" width="7" height="12" rx="2" fill="#C8644F" transform="rotate(-20 293 156)"/>
+            <circle cx="50" cy="150" r="4" fill="#B79AD1"/>
+            <rect x="20" y="210" width="7" height="12" rx="2" fill="#9BAF94" transform="rotate(40 23 216)"/>
+            <circle cx="320" cy="220" r="3.5" fill="#C8644F"/>
+            <rect x="210" y="12" width="6" height="11" rx="2" fill="#C8644F" transform="rotate(10 213 17)"/>
+          </g>
+        </svg>
+        <div class="okc"><svg width="40" height="30"><path d="M3 15l11 11L37 3" stroke="#fff" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+        <h2>You're booked!</h2>
+        <p>See you Tuesday, Hannah.<br>We sent the details to your phone.</p>
+        <div class="ccard">
+          <div class="r"><span>Service</span><b>Nail art · 60 min</b></div>
+          <div class="r"><span>Artist</span><b>Linh</b></div>
+          <div class="r"><span>When</span><b>Tue, Dec 22 · 10:30</b></div>
+          <div class="r"><span>Deposit</span><b style="color:#4F6B47">● $10.00 paid</b></div>
+        </div>
+        <div class="link"><code>localhost:3000/bookings/1042</code><span>Copy</span></div>
+        <div class="two"><span style="background:#fff;border:1px solid var(--line)">Add to calendar</span><span style="background:var(--ink);color:#fff">My bookings</span></div>
+      </div>
+    </div></div>
+    <div class="cap"><span class="n">7</span>Đặt xong: trang xác nhận <span class="note">· khách</span></div>
+    <div class="cap"><span class="bug">Bài 3: trang "thanh toán thành công"</span><span class="bug">Bài 4: link xác nhận</span></div>
+  </div>
+</div>
+
+<!-- 8. Staff schedule -->
+<div class="shot">
+  <div class="desk">
+    <div class="bar"><i></i><i></i><i></i><span class="addr">localhost:3000/staff/schedule</span></div>
+    <div class="app">
+      <div class="side">
+        <div class="logo"><b></b>Petal</div>
+        <a class="on"><i></i>My day</a>
+        <a><i></i>My week</a>
+        <a><i></i>Customers</a>
+        <a><i></i>Time off</a>
+        <div class="me"><span class="av" style="background:linear-gradient(135deg,#D9806B,#C8644F)">L</span><div><b>Linh</b><br><span style="color:var(--muted);font-size:12px">Nail artist</span></div></div>
+      </div>
+      <div class="main">
+        <div class="mtop">
+          <div><h2>Tuesday, Dec 22</h2><p>5 bookings · 6 h 10 min booked · next at 10:30</p></div>
+          <div class="dayhead"><div class="pg"><span>‹</span><span>›</span></div><span class="btn" style="background:#fff;color:var(--ink);border:1px solid var(--line)">Today</span></div>
+        </div>
+        <div class="sched">
+          <div class="tl">
+            <div class="hr"><span>9:00</span></div><div class="hr"><span>10:00</span></div><div class="hr"><span>11:00</span></div><div class="hr"><span>12:00</span></div><div class="hr"><span>13:00</span></div><div class="hr"><span>14:00</span></div><div class="hr"><span>15:00</span></div><div class="hr"><span>16:00</span></div><div class="hr" style="height:30px"><span>17:00</span></div>
+            <div class="ev c" style="top:17px;height:52px"><div><b>Spa pedicure</b>Mia R. · 9:00 – 9:50</div><span>Done ✓</span></div>
+            <div class="ev b sel" style="top:113px;height:62px"><div><b>Nail art</b>Hannah P. · 10:30 – 11:30</div><span style="color:#4F6B47;font-weight:700">● Deposit paid</span></div>
+            <div class="now" style="top:93px"><em>Now 10:12</em></div>
+            <div class="ev a" style="top:209px;height:46px"><div><b>Gel manicure</b>Zoe K. · 12:00 – 12:45</div></div>
+            <div class="ev d" style="top:337px;height:62px"><div><b>Lash lift</b>Ava T. · 14:00 – 15:00</div><span style="color:#8A6A1F;font-weight:700">Deposit pending</span></div>
+            <div class="ev a" style="top:465px;height:46px"><div><b>Gel manicure</b>Noor S. · 16:00 – 16:45</div></div>
+          </div>
+          <div class="detail">
+            <div class="head"><span class="av" style="background:#9BAF94">H</span><div><h5>Hannah Park</h5><div class="sub">+1 555-0142 · 4th visit</div></div></div>
+            <div class="lbl">Inspiration photos</div>
+            <div class="ups"><i class="g2"></i><i class="g1"></i></div>
+            <div class="lbl">Notes about Hannah</div>
+            <div class="snote">Sensitive skin, use the <b>gentle remover</b>. Likes short almond shape.<small>Linh · Nov 30</small></div>
+            <div class="lbl">Past visits</div>
+            <div class="hist"><div>Gel manicure<span>Nov 30</span></div><div>Nail art<span>Oct 28</span></div><div>Spa pedicure<span>Sep 21</span></div></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="cap"><span class="n">8</span>Lịch của thợ theo ngày <span class="note">· thợ, trên máy tính</span>
+    <span class="bug">Bài 4: thợ A xem lịch thợ B</span><span class="bug">Bài 7: ghi chú về khách</span></div>
+  <p class="foot">Chuyển động (thẻ hiện dần, nút giờ sáng lên, số chạy, hoa giấy khi đặt xong, dòng "bây giờ" chạy theo giờ) mô tả ở research/05, mục 3.3. Khung chat AI xuất hiện ở mọi trang của khách.</p>
+</div>
+
+</body>
+</html>
