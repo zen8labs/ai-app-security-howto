@@ -1,0 +1,23 @@
+{
+  "name": "petal-checks",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=20" },
+  "scripts": {
+    "check": "tsx src/run.ts",
+    "test": "vitest run",
+    "typecheck": "tsc --noEmit"
+  },
+  "dependencies": {
+    "pg": "8.23.1",
+    "playwright": "1.66.1",
+    "stripe": "23.4.0",
+    "tsx": "4.23.16"
+  },
+  "devDependencies": {
+    "@types/node": "24.19.5",
+    "@types/pg": "8.23.1",
+    "typescript": "7.1.2",
+    "vitest": "4.1.12"
+  }
+}

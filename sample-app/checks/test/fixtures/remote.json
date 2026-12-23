@@ -1,0 +1,190 @@
+{
+  "appUrl": "http://localhost:3000",
+  "supabaseUrl": "https://x.supabase.co",
+  "dbUrl": "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+  "anonKeyEnv": "PETAL_ANON_KEY",
+  "webhookSecretEnv": "PETAL_WEBHOOK_SECRET",
+  "login": {
+    "path": "/login",
+    "email": "#email",
+    "password": "#password",
+    "submit": "#submit"
+  },
+  "accounts": {
+    "owner": {
+      "email": "owner@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "staffA": {
+      "email": "staff.a@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "staffB": {
+      "email": "staff.b@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "customerA": {
+      "email": "customer.a@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "customerB": {
+      "email": "customer.b@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    }
+  },
+  "pages": {
+    "home": "/",
+    "myBookings": "/my-bookings",
+    "booking": "/bookings/{id}",
+    "owner": "/owner",
+    "staff": "/staff"
+  },
+  "actions": {
+    "book": {
+      "page": "/book",
+      "steps": [
+        {
+          "click": "#book"
+        }
+      ]
+    },
+    "cancel": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "click": "#cancel"
+        }
+      ]
+    },
+    "reschedule": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "click": "#reschedule"
+        }
+      ]
+    },
+    "export": {
+      "page": "/owner",
+      "steps": [
+        {
+          "click": "#export"
+        }
+      ]
+    },
+    "upload": {
+      "page": "/book",
+      "steps": [
+        {
+          "upload": "#photo"
+        },
+        {
+          "click": "#send"
+        }
+      ]
+    },
+    "review": {
+      "page": "/bookings/{id}/review",
+      "steps": [
+        {
+          "fill": "#review",
+          "value": "{text}"
+        },
+        {
+          "click": "#post"
+        }
+      ]
+    },
+    "note": {
+      "page": "/staff",
+      "steps": [
+        {
+          "fill": "#note",
+          "value": "{text}"
+        },
+        {
+          "click": "#save"
+        }
+      ]
+    },
+    "search": {
+      "page": "/owner",
+      "steps": [
+        {
+          "fill": "#search",
+          "value": "{text}"
+        },
+        {
+          "click": "#go"
+        }
+      ]
+    },
+    "chat": {
+      "page": "/",
+      "steps": [
+        {
+          "click": "#chat"
+        },
+        {
+          "fill": "#ask",
+          "value": "{text}"
+        },
+        {
+          "click": "#send"
+        }
+      ]
+    },
+    "pay": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "click": "#pay"
+        }
+      ]
+    }
+  },
+  "searchRow": ".row",
+  "privateTables": [
+    "bookings",
+    "customers"
+  ],
+  "booking": {
+    "table": "bookings",
+    "id": "id",
+    "status": "status",
+    "paidValue": "paid",
+    "cancelledValue": "cancelled",
+    "customerId": "customer_id",
+    "startsAt": "starts_at"
+  },
+  "review": {
+    "table": "reviews",
+    "id": "id",
+    "text": "body"
+  },
+  "note": {
+    "table": "notes",
+    "id": "id",
+    "text": "body"
+  },
+  "role": {
+    "kind": "table",
+    "table": "profiles",
+    "userId": "id",
+    "column": "role",
+    "ownerValue": "owner"
+  },
+  "bucket": "photos",
+  "chatRoute": {
+    "path": "/api/chat",
+    "body": {
+      "message": "hi"
+    }
+  },
+  "customerNameColumn": "name",
+  "stripe": {
+    "webhookPath": "/api/stripe",
+    "successPath": "/success?booking={id}&session_id={session}",
+    "bookingRef": "metadata.booking_id"
+  }
+}
