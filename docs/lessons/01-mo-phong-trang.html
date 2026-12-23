@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Mô phỏng bài 1: Lộ API key</title>
+<style>
+:root{--ink:#1f2328;--mut:#59636e;--line:#d1d9e0;--soft:#f6f8fa;--red:#cf222e;--green:#1a7f37;--blue:#0969da}
+*{box-sizing:border-box}body{margin:0;background:#fff;color:var(--ink);font:16px/1.6 -apple-system,"Segoe UI",Helvetica,Arial,sans-serif}
+.note{background:#24292f;color:#fff;padding:10px 20px;font-size:14px;text-align:center}
+main{max-width:860px;margin:0 auto;padding:28px 24px 60px}
+h1{font-size:31px;line-height:1.25;margin:0 0 8px;padding-bottom:10px;border-bottom:1px solid var(--line)}
+h2{font-size:23px;margin:38px 0 12px;padding-bottom:7px;border-bottom:1px solid var(--line)}
+p{margin:0 0 14px}.mut{color:var(--mut)}
+.tag{display:inline-block;background:#ddf4ff;color:#0550ae;border-radius:12px;font-size:12px;font-weight:600;padding:2px 10px;margin-bottom:8px}
+.al{border-left:4px solid;padding:8px 16px;margin:0 0 16px}.al b:first-child{display:block}
+.warn{border-color:var(--red)}.warn b:first-child{color:var(--red)}.tip{border-color:var(--blue)}.tip b:first-child{color:var(--blue)}
+svg{display:block;width:100%;height:auto;border:1px solid var(--line);border-radius:6px;background:#fff}
+figure{margin:0 0 16px}figcaption{font-size:14px;color:var(--mut);margin-top:6px}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:640px){.two{grid-template-columns:1fr}}
+pre{background:var(--soft);border-radius:6px;padding:14px 76px 14px 16px;font:14px/1.55 ui-monospace,Menlo,monospace;white-space:pre-wrap;margin:0 0 16px;position:relative}
+pre::after{content:"Copy";position:absolute;top:8px;right:8px;font:12px sans-serif;border:1px solid var(--line);background:#fff;border-radius:5px;padding:2px 8px;color:var(--mut)}
+code{background:#eff1f3;border-radius:5px;padding:2px 5px;font:14px ui-monospace,Menlo,monospace}
+.tw{overflow-x:auto}table{border-collapse:collapse;width:100%;margin:0 0 16px;font-size:15px}th,td{border:1px solid var(--line);padding:7px 12px;text-align:left}th{background:var(--soft)}
+details{border:1px solid var(--line);border-radius:6px;padding:10px 14px;margin:0 0 12px}summary{cursor:pointer;font-weight:600}details p{margin:10px 0 0}
+li{margin-bottom:6px}
+</style></head><body>
+<div class="note">Bản mô phỏng để bàn trong nhóm. Bài thật viết bằng tiếng Anh. Hình là minh họa, key là giả.</div>
+<main>
+<h1>Bài 1. Người lạ có đang dùng key của bạn không?</h1>
+<p class="mut">Khoảng 10 phút. Cần: app của bạn đang mở được trên trình duyệt. Không cần biết code.</p>
+<div class="al tip"><b>Bài này dành cho bạn nếu</b>App của bạn có AI, gửi email, thanh toán hoặc bản đồ, và có lúc AI bảo bạn dán vào một mã dài. Mã dài đó là <b>API key</b>: giống mật khẩu để app dùng dịch vụ bằng tiền của bạn.</div>
+
+<span class="tag">Phần 1. Ảnh động, kèm 3 hình tĩnh</span>
+<h2 style="margin-top:0">Chuyện gì có thể xảy ra</h2>
+<figure><svg viewBox="0 0 860 270" role="img" aria-label="Ba hình: app chạy bình thường, người lạ thấy key trong trình duyệt, hóa đơn của bạn tăng">
+<g font-family="-apple-system,Segoe UI,Arial" font-size="14" fill="#1f2328">
+<g><circle cx="32" cy="30" r="14" fill="#1f2328"/><text x="32" y="35" fill="#fff" text-anchor="middle" font-weight="700">1</text><text x="54" y="35" font-weight="600">App của bạn chạy tốt</text>
+<rect x="18" y="56" width="248" height="150" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/><rect x="18" y="56" width="248" height="22" rx="8" fill="#d1d9e0"/><rect x="36" y="94" width="120" height="10" rx="5" fill="#afb8c1"/><rect x="36" y="114" width="200" height="8" rx="4" fill="#d1d9e0"/><rect x="36" y="130" width="170" height="8" rx="4" fill="#d1d9e0"/><rect x="36" y="156" width="170" height="32" rx="6" fill="#1a7f37"/><text x="121" y="177" fill="#fff" text-anchor="middle" font-weight="600">Viết email bằng AI</text></g>
+<path d="M274 131h16m-6-6l7 6-7 6" stroke="#59636e" stroke-width="2" fill="none"/>
+<g><circle cx="316" cy="30" r="14" fill="#1f2328"/><text x="316" y="35" fill="#fff" text-anchor="middle" font-weight="700">2</text><text x="338" y="35" font-weight="600">Người lạ mở cùng trang đó</text>
+<rect x="302" y="56" width="248" height="150" rx="8" fill="#fff" stroke="#d1d9e0"/><rect x="302" y="56" width="248" height="22" rx="8" fill="#d1d9e0"/><text x="318" y="102" font-size="13" fill="#59636e">Phần ẩn của trang web</text><rect x="316" y="114" width="220" height="34" rx="5" fill="#ffebe9" stroke="#cf222e" stroke-width="2"/><text x="426" y="136" text-anchor="middle" font-family="Menlo,monospace" font-size="13" fill="#cf222e" font-weight="700">FAKE-KEY-a7Kd92Qx</text><text x="426" y="176" text-anchor="middle" font-size="13" fill="#cf222e">Key nằm ngay đây, ai cũng đọc được</text></g>
+<path d="M558 131h16m-6-6l7 6-7 6" stroke="#59636e" stroke-width="2" fill="none"/>
+<g><circle cx="600" cy="30" r="14" fill="#1f2328"/><text x="600" y="35" fill="#fff" text-anchor="middle" font-weight="700">3</text><text x="622" y="35" font-weight="600">Bạn trả tiền cho họ</text>
+<rect x="586" y="56" width="256" height="150" rx="8" fill="#f6f8fa" stroke="#d1d9e0"/><text x="602" y="84" font-size="13" fill="#59636e">Hóa đơn dịch vụ AI</text><g fill="#afb8c1"><rect x="606" y="178" width="24" height="12"/><rect x="640" y="175" width="24" height="15"/><rect x="674" y="179" width="24" height="11"/></g><g fill="#cf222e"><rect x="708" y="150" width="24" height="40"/><rect x="742" y="122" width="24" height="68"/><rect x="776" y="98" width="24" height="92"/></g></g>
+<text x="430" y="244" text-anchor="middle" font-size="15" font-weight="600">App không báo lỗi gì, nên có thể tới lúc nhận hóa đơn bạn mới biết.</text></g></svg>
+<figcaption>Ảnh động phát đúng ba hình này. Người tắt ảnh động vẫn hiểu đủ.</figcaption></figure>
+
+<span class="tag">Phần 2. Cách tự kiểm tra</span>
+<h2 style="margin-top:0">Kiểm tra app của bạn</h2>
+<p><b>Bước 1.</b> Dán câu này cho AI. AI chỉ đọc code và cho biết nút nào dùng key nào. Nó không mở file chứa key.</p>
+<pre>Without opening or printing any .env file, read my code and list every environment variable it uses for a key or secret. For each one show: its name, which service it is for, and which button or page uses it. Do not change any files.</pre>
+<p><b>Bước 2.</b> Tự mở file <code>.env.local</code> trong trình soạn thảo, chép 8 ký tự cuối của từng key. <b>Đừng nhờ AI làm việc này</b>: khi AI mở file, cả key bị gửi đi.</p>
+<p><b>Bước 3.</b> Mở app trên Chrome, bấm thử đúng nút AI đã chỉ. Mở DevTools (<code>Cmd+Option+I</code> trên Mac, <code>F12</code> trên Windows), rồi tìm 8 ký tự ở hai chỗ: tìm trong mọi file (<code>Cmd+Option+F</code> / <code>Ctrl+Shift+F</code>) và ô tìm kiếm của tab Network <span class="mut">(bài thật có ảnh chụp khoanh đỏ từng nút)</span>. <b>Đừng dùng <code>Ctrl+F</code></b>: nó chỉ tìm trong chữ trên trang, sẽ báo "không thấy" dù key đang lộ. So với hai hình dưới:</p>
+<div class="two">
+<figure><svg viewBox="0 0 400 190" role="img" aria-label="Bị lộ: tìm thấy kết quả"><g font-family="-apple-system,Segoe UI,Arial" font-size="14"><rect width="400" height="34" fill="#ffebe9"/><text x="16" y="23" fill="#cf222e" font-weight="700">✕ BỊ LỘ: có kết quả</text><rect x="16" y="50" width="368" height="32" rx="5" fill="#fff" stroke="#afb8c1"/><text x="28" y="71" font-family="Menlo,monospace" fill="#1f2328">a7Kd92Qx</text><text x="16" y="110" fill="#59636e" font-size="13">app-page.js</text><rect x="16" y="120" width="368" height="28" fill="#f6f8fa"/><text x="26" y="139" font-family="Menlo,monospace" font-size="13" fill="#1f2328">key:"FAKE-KEY-</text><rect x="137" y="124" width="68" height="20" fill="#fff8c5" stroke="#cf222e"/><text x="139" y="139" font-family="Menlo,monospace" font-size="13" fill="#1f2328">a7Kd92Qx</text><text x="16" y="174" fill="#59636e" font-size="13">1 kết quả</text></g></svg><figcaption>Có kết quả: làm phần "Vá lỗi" ngay.</figcaption></figure>
+<figure><svg viewBox="0 0 400 190" role="img" aria-label="Chưa thấy lộ: không có kết quả"><g font-family="-apple-system,Segoe UI,Arial" font-size="14"><rect width="400" height="34" fill="#dafbe1"/><text x="16" y="23" fill="#1a7f37" font-weight="700">✓ CHƯA THẤY LỘ: không có kết quả</text><rect x="16" y="50" width="368" height="32" rx="5" fill="#fff" stroke="#afb8c1"/><text x="28" y="71" font-family="Menlo,monospace" fill="#1f2328">a7Kd92Qx</text><text x="200" y="130" text-anchor="middle" fill="#59636e">Không tìm thấy</text></g></svg><figcaption>Không có kết quả: làm lại với key tiếp theo.</figcaption></figure></div>
+<p><b>Thấy key nhưng không chắc có nguy hiểm không?</b></p>
+<div class="tw"><table><tr><th>Key bắt đầu bằng</th><th>Thấy trong trình duyệt thì sao</th></tr>
+<tr><td><code>pk_</code> (Stripe), <code>sb_publishable_</code> (Supabase)</td><td>✓ Bình thường, loại này được phép công khai. Với Supabase, làm thêm bài 2</td></tr>
+<tr><td><code>AIza</code> (Google Maps, Firebase)</td><td>✓ Được phép, nhưng phải giới hạn tên miền trong trang quản lý của Google</td></tr>
+<tr><td><code>sk_</code>, <code>rk_</code>, <code>whsec_</code> (Stripe), <code>sb_secret_</code> (Supabase), <code>sk-proj-</code> (OpenAI)</td><td>✕ Bị lộ</td></tr>
+<tr><td>Loại khác hoặc không chắc</td><td>Coi như bị lộ cho tới khi kiểm tra xong</td></tr></table></div>
+
+<span class="tag">Phần 3. Bản vá</span>
+<h2 style="margin-top:0">Vá lỗi</h2>
+<div class="al warn"><b>Key bị lộ là key bí mật (bảng trên ghi ✕)?</b>Coi như đang có người dùng trộm. Vào trang quản lý của dịch vụ và tắt key đó trước. Tính năng dùng key sẽ tạm hỏng, nhưng người lạ cũng không dùng được nữa. Sau đó mới làm các bước dưới.</div>
+<ol><li>Lưu lại bản hiện tại của app (xem trang Trước khi bắt đầu).</li><li>Điền chỗ trong [ngoặc vuông], rồi dán prompt dưới đây cho AI. Ở chỗ thứ ba, giữ lại một trong hai: tính năng chỉ cho người đã đăng nhập, hay cho mọi người. Ví dụ khung chat hỏi giá thì cho mọi người.</li><li>Tạo key mới và đặt giới hạn chi tiêu cho key nếu dịch vụ cho phép. Tự dán key vào Vercel đúng tên biến AI chỉ. Không dán key vào khung chat.</li><li>Deploy lại app: đổi key trên Vercel chỉ có hiệu lực sau khi deploy lại.</li><li>Làm lại phần kiểm tra với key mới, và xem trên trang quản lý rằng key cũ đã tắt. Bấm dùng tính năng liên tục: tới lúc nào đó app phải báo bạn đợi một chút.</li></ol>
+<pre>My secret key for [service name] is visible in the browser. It is used by [the button or page]. Move everything that uses this key to the server, so the browser never receives it. This feature is for [only logged-in users / everyone, including visitors who are not logged in]. If it is only for logged-in users, refuse requests from anyone who is not logged in. Either way, limit on the server how many times one person can use it per minute and per day, so a stranger cannot run up my bill. Do not open or print my .env files. Keep the app looking and working the same. When done, tell me in plain words: what you changed, the exact name of the variable I must add in Vercel (I will paste the new key there myself), how to redeploy, and what I should click to test it.</pre>
+<details><summary>Xem code mẫu để đối chiếu (không bắt buộc)</summary><p class="mut">Code trước và sau khi vá, do Huy viết.</p></details>
+
+<span class="tag">Phần 4. Quy tắc cho AI</span>
+<h2 style="margin-top:0">Để AI không lặp lại lỗi này</h2>
+<p>Dán một prompt, AI tự thêm quy tắc vào project của bạn và giữ nguyên những gì đang có.</p>
+
+<span class="tag">Phần 5 và 6. Thu gọn, dành cho ai muốn đọc thêm</span>
+<details><summary>Kiểm tra tự động bằng script</summary><p class="mut">Nhờ AI chạy giúp; kết quả hiện đỏ hoặc xanh.</p></details>
+<details><summary>Quy tắc này có tác dụng không? Kết quả đo</summary><p class="mut">Ví dụ cách trình bày: "Không có quy tắc: lộ key _/5 lần. Có quy tắc: _/5 lần." Chưa có số liệu.</p></details>
+
+<h2>Bài này chưa kiểm tra được gì</h2>
+<ul><li>Trang hoặc tính năng bạn chưa mở khi kiểm tra.</li><li>Key đã đưa lên GitHub công khai, kể cả khi đã xóa file.</li><li>Người cố tình đổi tài khoản hoặc đổi mạng để vượt giới hạn số lần. Giới hạn chi tiêu của key là chốt chặn cuối.</li></ul>
+</main></body></html>
