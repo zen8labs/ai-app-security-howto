@@ -12,6 +12,8 @@
 | 4 | [lessons/00-chuan-bi.md](lessons/00-chuan-bi.md), [lessons/00-trang-dau.md](lessons/00-trang-dau.md) | Trang chuẩn bị dùng chung, trang đầu của repo |
 | 5 | Các bài 02 đến 10 trong [lessons/](lessons/) | Yêu cầu từng bài. Mục cuối mỗi bài là câu hỏi cho Huy |
 | 6 | [research/06-bang-chung-10-loi.md](research/06-bang-chung-10-loi.md) | Sự cố thật và tài liệu chính thức cho từng lỗi |
+| 7 | [research/07-spec-thuc-hien-app-mau.md](research/07-spec-thuc-hien-app-mau.md) | Cách dựng app mẫu, lỗi phải có, cách kiểm tra và điều kiện hoàn thành |
+| 8 | [research/08-ke-hoach-m0-m4.md](research/08-ke-hoach-m0-m4.md) | Kế hoạch triển khai từng bước, từ môi trường tới bàn giao app |
 
 ## Cần biết
 
