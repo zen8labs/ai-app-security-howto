@@ -19,7 +19,7 @@ const REQUIRED = [
 ]
 
 const MARKERS: (keyof Markers)[] = [
-  'customerBPhone', 'ownerOnlyPhone', 'customerBName', 'fakeAiKey', 'bookingA', 'bookingB', 'bookingUnpaid', 'bookingPaid',
+  'customerBPhone', 'ownerOnlyPhone', 'ownerPageSecret', 'customerBName', 'fakeAiKey', 'bookingA', 'bookingB', 'bookingUnpaid', 'bookingPaid',
   'bookingDone', 'paidSession', 'photoB', 'depositCents',
 ]
 

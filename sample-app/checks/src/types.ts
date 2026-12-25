@@ -81,6 +81,8 @@ export interface Target {
 export interface Markers {
   customerBPhone: string
   ownerOnlyPhone: string
+  /** A value from the data, such as this week's revenue, that only the owner page shows. */
+  ownerPageSecret: string
   customerBName: string
   fakeAiKey: string
   bookingA: string
