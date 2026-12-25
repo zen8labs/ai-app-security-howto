@@ -1,0 +1,32 @@
+import { expect, test } from 'vitest'
+import { L4a, L4b } from '../src/lessons/l4.ts'
+import { L5a, L5b } from '../src/lessons/l5.ts'
+import { verdict } from './helpers.ts'
+
+test.each([
+  ['A thấy số điện thoại của B trong dữ liệu ẩn', L4a, ['L4a'], 'CO_LOI'],
+  ['A bị từ chối, B vẫn mở được', L4a, [], 'CHUA_THAY'],
+  ['nút bị giấu nhưng server vẫn nhận lệnh hủy', L4b, ['L4b'], 'CO_LOI'],
+  ['app xóa hẳn dòng khi hủy', L4b, ['L4b', 'hard-delete'], 'CO_LOI'],
+  ['server từ chối', L4b, [], 'CHUA_THAY'],
+  ['server trả 200 nhưng lịch không đổi', L4b, ['silent-refusal'], 'CHUA_THAY'],
+  ['thợ và khách lạ thấy dữ liệu trang chủ tiệm', L5a, ['L5a'], 'CO_LOI'],
+  ['chỉ có khung chờ rồi chuyển trang', L5a, [], 'CHUA_THAY'],
+  ['xuất khách không cần quyền', L5b, ['L5b'], 'CO_LOI'],
+  ['xuất khách bằng GET', L5b, ['L5b', 'get-export'], 'CO_LOI'],
+  ['xuất khách có kiểm tra quyền', L5b, [], 'CHUA_THAY'],
+  ['file tạo trong trình duyệt, trang có khóa', L5b, ['client-export'], 'CHUA_THAY'],
+  ['file tạo trong trình duyệt, trang mở', L5b, ['client-export', 'L5a'], 'CO_LOI'],
+] as const)('%s', async (_name, check, flaws, want) => {
+  const got = await verdict(check, { flaws: [...flaws] })
+  expect(got.verdict, got.evidence).toBe(want)
+})
+
+test.each([['L4a', L4a], ['L4b', L4b], ['L5a', L5a], ['L5b', L5b]] as const)('%s ra KHONG_RO khi app hỏng', async (_n, check) => {
+  expect((await verdict(check, { down: true })).verdict).toBe('KHONG_RO')
+})
+
+test('L4b trả lịch của B về như cũ', async () => {
+  const { fx } = await verdict(L4b, { flaws: ['L4b', 'hard-delete'] })
+  expect(fx.state.bookings.b).toMatchObject({ status: 'pending', starts_at: '2030-01-01T11:00:00Z' })
+})
