@@ -1,4 +1,5 @@
 {
+  "claudeMdExcludes": ["/Users/*/.claude/**"],
   "permissions": {
     "deny": [
       "Read(~/Projects/**)",

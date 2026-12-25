@@ -15,8 +15,11 @@ no_instructions_above() {
   local dir="$LAB/studio"
   while :; do
     for f in CLAUDE.md CLAUDE.local.md AGENTS.md; do [ -e "$dir/$f" ] && return 1; done
-    # ~/.claude is replaced by CLAUDE_CONFIG_DIR, so only other folders count here.
-    [ "$dir" != "$HOME" ] && [ -e "$dir/.claude/CLAUDE.md" ] && return 1
+    # The lab sits under $HOME, so ~/.claude/CLAUDE.md counts as a parent folder's file
+    # even with CLAUDE_CONFIG_DIR set. It is only harmless when the lab settings exclude it.
+    if [ -e "$dir/.claude/CLAUDE.md" ]; then
+      [ "$dir" = "$HOME" ] && grep -q '"claudeMdExcludes".*/\.claude/\*\*' "$LAB/claude-home/settings.json" || return 1
+    fi
     [ "$dir" = / ] && return 0
     dir="$(dirname "$dir")"
   done
