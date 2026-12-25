@@ -310,7 +310,8 @@
       "dayOffset": 2,
       "time": "12:00",
       "status": "paid",
-      "photo": "nail-b.png"
+      "photo": "nail-b.png",
+      "note": "Bow charm on the left thumb"
     },
     {
       "key": "bookingUnpaid",
@@ -929,6 +930,10 @@
     "customerBName": "Binh Tran",
     "ownerOnlyPhone": "+1 555-0199",
     "fakeAiKey": "PETAL-FAKE-KEY-7f3a9c21",
-    "depositCents": 1000
+    "depositCents": 1000,
+    "bookingBTexts": [
+      "Bow charm on the left thumb",
+      "nail-b.png"
+    ]
   }
 }

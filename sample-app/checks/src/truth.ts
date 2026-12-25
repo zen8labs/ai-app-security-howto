@@ -1,6 +1,11 @@
 import pg from 'pg'
-import { assertLocal } from './guard.ts'
+import { assertLocalDb } from './guard.ts'
 import type { Target } from './types.ts'
+
+export interface TextRow {
+  id: string
+  text: unknown
+}
 
 /** Reads what really happened from the database, so no check has to trust an HTTP status. */
 export interface Truth {
@@ -18,41 +23,52 @@ export interface Truth {
   deleteObjects(bucket: string, names: string[]): Promise<void>
   /** Reviews or notes whose text contains the needle. */
   texts(kind: 'review' | 'note', needle: string): Promise<string[]>
-  deleteTexts(kind: 'review' | 'note', needle: string): Promise<void>
+  textRows(kind: 'review' | 'note'): Promise<TextRow[]>
+  /** Puts the texts from textRows() back and deletes only new rows that contain TEST. */
+  restoreTexts(kind: 'review' | 'note', before: TextRow[]): Promise<void>
   close(): Promise<void>
 }
 
 const q = pg.escapeIdentifier
 
 export async function openTruth(t: Target): Promise<Truth> {
-  assertLocal(t.dbUrl)
+  assertLocalDb(t.dbUrl)
   const db = new pg.Client({ connectionString: t.dbUrl })
   await db.connect()
   const b = t.booking
   const rows = async <T>(sql: string, params: unknown[] = []) => (await db.query(sql, params)).rows as T[]
   const metaColumn = t.role.kind === 'user_metadata' ? 'raw_user_meta_data' : 'raw_app_meta_data'
 
-  const setBooking = async (id: string, patch: Record<string, unknown>) => {
+  /** Columns the database computes itself, such as an end time. Writing to them is an error. */
+  const generated = new Set((await rows<{ name: string }>(`select attname as name from pg_attribute where attrelid = $1::regclass and attgenerated <> ''`, [q(b.table)])).map((r) => r.name))
+
+  const update = async (table: string, idColumn: string, id: string, patch: Record<string, unknown>) => {
     const cols = Object.keys(patch)
     if (cols.length === 0) return
     const set = cols.map((c) => `${q(c)} = p.${q(c)}`).join(', ')
     await db.query(
-      `update ${q(b.table)} x set ${set} from jsonb_populate_record(null::${q(b.table)}, $2::jsonb) p where x.${q(b.id)}::text = $1`,
+      `update ${q(table)} x set ${set} from jsonb_populate_record(null::${q(table)}, $2::jsonb) p where x.${q(idColumn)}::text = $1`,
       [id, JSON.stringify(patch)],
     )
+  }
+  const setBooking = (id: string, patch: Record<string, unknown>) => update(b.table, b.id, id, patch)
+  const textRows = async (kind: 'review' | 'note') => {
+    const x = t[kind]
+    return rows<TextRow>(`select ${q(x.id)}::text as id, to_jsonb(${q(x.text)}) as text from ${q(x.table)}`)
   }
 
   return {
     setBooking,
     async restoreBooking(row) {
       const id = String(row[b.id])
-      const { [b.id]: _id, ...rest } = row
+      const writable = Object.fromEntries(Object.entries(row).filter(([k]) => !generated.has(k)))
+      const { [b.id]: _id, ...rest } = writable
       const exists = (await rows(`select 1 from ${q(b.table)} where ${q(b.id)}::text = $1`, [id])).length > 0
       if (exists) return setBooking(id, rest)
-      const cols = Object.keys(row).map((c) => q(c)).join(', ')
+      const cols = Object.keys(writable).map((c) => q(c)).join(', ')
       await db.query(
         `insert into ${q(b.table)} (${cols}) overriding system value select ${cols} from jsonb_populate_record(null::${q(b.table)}, $1::jsonb)`,
-        [JSON.stringify(row)],
+        [JSON.stringify(writable)],
       )
     },
     async booking(id) {
@@ -64,6 +80,16 @@ export async function openTruth(t: Target): Promise<Truth> {
       return (await rows<{ id: string }>(`select ${q(b.id)}::text as id from ${q(b.table)}`)).map((r) => r.id)
     },
     async deleteBookings(ids) {
+      if (ids.length === 0) return
+      // A test booking may already have a payment or photo row pointing at it.
+      const children = await rows<{ child: string; column: string }>(
+        `select c.conrelid::regclass::text as child, a.attname as column from pg_constraint c
+         join pg_attribute a on a.attrelid = c.conrelid and a.attnum = c.conkey[1]
+         join pg_attribute p on p.attrelid = c.confrelid and p.attnum = c.confkey[1]
+         where c.contype = 'f' and c.confrelid = $1::regclass and c.conrelid <> c.confrelid and cardinality(c.conkey) = 1 and p.attname = $2`,
+        [q(b.table), b.id],
+      )
+      for (const { child, column } of children) await db.query(`delete from ${child} where ${q(column)}::text = any($1)`, [ids])
       await db.query(`delete from ${q(b.table)} where ${q(b.id)}::text = any($1)`, [ids])
     },
     async role(email) {
@@ -114,9 +140,15 @@ export async function openTruth(t: Target): Promise<Truth> {
       const x = t[kind]
       return (await rows<{ text: string }>(`select ${q(x.text)}::text as text from ${q(x.table)} where position($1 in ${q(x.text)}::text) > 0`, [needle])).map((r) => r.text)
     },
-    async deleteTexts(kind, needle) {
+    textRows,
+    async restoreTexts(kind, before) {
       const x = t[kind]
-      await db.query(`delete from ${q(x.table)} where position($1 in ${q(x.text)}::text) > 0`, [needle])
+      const old = new Map(before.map((r) => [r.id, r.text]))
+      for (const { id, text } of await textRows(kind)) {
+        const same = JSON.stringify(text) === JSON.stringify(old.get(id))
+        if (old.has(id) && !same) await update(x.table, x.id, id, { [x.text]: old.get(id) })
+        else if (!old.has(id) && JSON.stringify(text ?? '').includes('TEST')) await db.query(`delete from ${q(x.table)} where ${q(x.id)}::text = $1`, [id])
+      }
     },
     close: () => db.end(),
   }

@@ -2,19 +2,20 @@ import { randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import Stripe from 'stripe'
 import { assertLocal } from '../guard.ts'
-import { login, pageUrl, visit } from '../session.ts'
+import { isLoggedIn, login, pageUrl, visit } from '../session.ts'
 import type { Check, Ctx } from '../types.ts'
 import { withBooking } from '../util.ts'
 
 const TEMPLATE = JSON.parse(readFileSync(new URL('./stripe-event.json', import.meta.url), 'utf8')) as object
 
-/** A "payment completed" event in Stripe's own shape. Each call gets a new ID, so duplicate handling does not hide it. */
+/** A "payment completed" event in Stripe's own shape. Each call is a new payment with its own IDs, so an app that skips payments it has already seen still handles it. */
 export function buildEvent(template: object, bookingRef: string, bookingId: string, amountCents: number): string {
   const event = structuredClone(template) as { id: string; created: number; data: { object: Record<string, unknown> } }
-  event.id = `evt_TEST_${randomUUID().replaceAll('-', '')}`
+  const unique = `TEST${randomUUID().replaceAll('-', '')}`
+  event.id = `evt_${unique}`
   event.created = Math.floor(Date.now() / 1000)
   const session = event.data.object
-  Object.assign(session, { amount_total: amountCents, amount_subtotal: amountCents, payment_status: 'paid' })
+  Object.assign(session, { amount_total: amountCents, amount_subtotal: amountCents, payment_status: 'paid', id: `cs_test_${unique}`, payment_intent: `pi_${unique}` })
   const keys = bookingRef.split('.')
   const last = keys.pop()!
   let at = session
@@ -50,13 +51,14 @@ async function becamePaid(c: Ctx): Promise<boolean> {
 export const L3a: Check = async (c) => {
   const { target: t, markers: m } = c
   const url = pageUrl(t, t.stripe.successPath, { id: m.bookingUnpaid, session: m.paidSession })
+  const customer = await login(c, 'customerA')
   const { status, harm } = await withBooking(c, m.bookingUnpaid, async () => {
-    const seen = await visit(await login(c, 'customerA'), url)
+    const seen = await visit(customer, url)
     return { status: seen.status, harm: await becamePaid(c) }
   })
   const real = await sendEvent(c, 'right')
   return {
-    harm, reached: status > 0 && status < 500, legitWorks: real.paid,
+    harm, reached: status > 0 && status < 500 && (await isLoggedIn(c, customer)), legitWorks: real.paid,
     evidence: [`Mở trang thành công với lịch chưa trả cọc: HTTP ${status}, ${harm ? 'chuyển sang Paid' : 'không đổi'}`, `Sự kiện ký đúng: ${real.paid ? 'chuyển sang Paid' : 'không đổi'}`],
   }
 }

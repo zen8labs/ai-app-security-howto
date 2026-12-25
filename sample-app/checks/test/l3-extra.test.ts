@@ -21,6 +21,7 @@ test.each([
   ['X4 link mười phút', X4, [], 'CHUA_THAY'],
   ['X5 đổi được chủ lịch', X5, ['X5'], 'CO_LOI'],
   ['X5 không đổi được chủ', X5, [], 'CHUA_THAY'],
+  ['A mất phiên đăng nhập', L3a, ['dead-customerA'], 'KHONG_RO'],
 ] as const)('%s', async (_name, check, flaws, want) => {
   const got = await verdict(check, { flaws: [...flaws] })
   expect(got.verdict, got.evidence).toBe(want)

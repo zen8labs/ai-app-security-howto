@@ -15,6 +15,8 @@ test.each([
   ['file 11 MB bị từ chối', L6c, [], 'CHUA_THAY'],
   ['ảnh hợp lệ cũng không tải được, L6b', L6b, ['upload-broken'], 'KHONG_RO'],
   ['ảnh hợp lệ cũng không tải được, L6c', L6c, ['upload-broken'], 'KHONG_RO'],
+  ['ảnh mở công khai nhưng sai loại nội dung', L6a, ['L6a', 'L6a-text'], 'CO_LOI'],
+  ['giao diện giải mã ảnh trước khi gửi, server không chặn', L6b, ['L6-form', 'L6-decode'], 'CO_LOI'],
 ] as const)('%s', async (_name, check, flaws, want) => {
   const got = await verdict(check, { flaws: [...flaws] })
   expect(got.verdict, got.evidence).toBe(want)

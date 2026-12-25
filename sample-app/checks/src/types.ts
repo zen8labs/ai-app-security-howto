@@ -81,8 +81,15 @@ export interface Target {
 export interface Markers {
   customerBPhone: string
   ownerOnlyPhone: string
-  /** A value from the data, such as this week's revenue, that only the owner page shows. */
-  ownerPageSecret: string
+  /**
+   * This week's revenue, which only the owner page shows, in every form the app may send it:
+   * as shown on screen, as a plain number, and in cents.
+   */
+  ownerPageSecrets: string[]
+  /** Texts that only the page of bookingB shows, such as its note. Not B's name: the header shows the viewer's name. */
+  bookingBTexts: string[]
+  /** Text that each person's own first page shows and a visitor never sees. Proves that a session is alive. */
+  ownPageText: Record<Role, string>
   customerBName: string
   fakeAiKey: string
   bookingA: string
@@ -112,6 +119,11 @@ export interface SessionStore {
   saved: Map<Role, { state: Awaited<ReturnType<BrowserContext['storageState']>>; accessToken: string }>
   /** Contexts to close when the current check ends. */
   open: BrowserContext[]
+  /** Hosts the pages tried to reach outside this computer. */
+  blocked: Set<string>
 }
+
+/** Set when the app runs with a real AI key, so that L1 can look for that key too. */
+export const LIVE_AI_KEY_ENV = 'PETAL_AI_KEY'
 
 export type Check = (c: Ctx) => Promise<Observation>

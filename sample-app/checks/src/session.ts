@@ -1,9 +1,39 @@
-import type { BrowserContext, Page, Request } from 'playwright'
+import { chromium, type Browser, type BrowserContext, type Page, type Request, type Response } from 'playwright'
 import { assertLocal, isLocal } from './guard.ts'
 import type { ActionName, Ctx, Target, Who } from './types.ts'
 
 /** Milliseconds. Tests shorten these; real apps need the room. */
-export const timing = { step: 10_000, settle: 5_000 }
+export const timing = { step: 10_000, settle: 15_000, quiet: 500 }
+
+/** A browser that can only reach this computer, so a page that points at a cloud service never gets test data out. */
+export function launchBrowser(): Promise<Browser> {
+  return chromium.launch({ args: ['--no-proxy-server', '--host-resolver-rules=MAP * ~NOTFOUND, EXCLUDE localhost, EXCLUDE 127.0.0.1'] })
+}
+
+/** Requests still running in each context, and when the last one started or ended. */
+const activity = new WeakMap<BrowserContext, { busy: Set<Request>; last: number }>()
+
+async function openContext(c: Ctx, options: Parameters<Browser['newContext']>[0]): Promise<BrowserContext> {
+  const context = await c.browser.newContext(options)
+  c.sessions.open.push(context)
+  const a = { busy: new Set<Request>(), last: 0 }
+  activity.set(context, a)
+  const ended = (r: Request) => {
+    a.busy.delete(r)
+    a.last = Date.now()
+  }
+  context.on('request', (r) => {
+    a.last = Date.now()
+    if (r.resourceType() !== 'eventsource') a.busy.add(r)
+    const { protocol, hostname } = new URL(r.url())
+    if (protocol.startsWith('http') && !isLocal(r.url())) c.sessions.blocked.add(hostname)
+  })
+  context.on('requestfinished', ended)
+  context.on('requestfailed', ended)
+  // Without this, "Are you sure?" is answered with No.
+  context.on('dialog', (d) => void d.accept().catch(() => {}))
+  return context
+}
 
 export interface Session {
   who: Who
@@ -25,8 +55,12 @@ export interface Recorded {
 export interface Visit {
   status: number
   finalUrl: string
-  /** Everything the page loaded, including data that is never shown on screen. */
+  /** Everything the page loaded, including data that is never shown on screen, and the page as shown. */
   bodies: string[]
+  /** Only what the server sent as pages or data: no scripts or styles, which contain many stray numbers. */
+  data: string[]
+  /** Some data could not be read, so "nothing found" proves nothing. */
+  unreadable: boolean
   dialogs: string[]
   /** URL, headers and body of every request the page sent, for finding leaked keys. */
   sent: string[]
@@ -37,8 +71,7 @@ export async function login(c: Ctx, who: Who): Promise<Session> {
   assertLocal(t.appUrl)
   assertLocal(t.supabaseUrl)
   const saved = who === 'anon' ? undefined : c.sessions.saved.get(who)
-  const context = await c.browser.newContext(saved ? { storageState: saved.state } : {})
-  c.sessions.open.push(context)
+  const context = await openContext(c, saved ? { storageState: saved.state } : {})
   if (who === 'anon') return { who, context, accessToken: null }
   if (saved) return { who, context, accessToken: saved.accessToken }
 
@@ -67,6 +100,19 @@ export async function login(c: Ctx, who: Who): Promise<Session> {
   const { access_token: accessToken } = (await res.json()) as { access_token: string }
   c.sessions.saved.set(who, { state: await context.storageState(), accessToken })
   return { who, context, accessToken }
+}
+
+/**
+ * Whether this person is still logged in. A refusal only proves something when the attacker's own session works.
+ * The visitor is checked too, because a text that everybody sees would prove nothing.
+ */
+export async function isLoggedIn(c: Ctx, s: Session): Promise<boolean> {
+  if (s.who === 'anon') return true
+  const { pages } = c.target
+  const path = s.who === 'owner' ? pages.owner : s.who.startsWith('staff') ? pages.staff : pages.myBookings
+  const text = c.markers.ownPageText[s.who]
+  const shows = async (as: Session) => (await visit(as, pageUrl(c.target, path))).bodies.some((b) => b.includes(text))
+  return (await shows(s)) && !(await shows(await login(c, 'anon')))
 }
 
 export function pageUrl(t: Target, path: string, vars: Record<string, string> = {}): string {
@@ -101,20 +147,32 @@ export async function runSteps(page: Page, t: Target, name: ActionName, vars: Ac
   await settle(page)
 }
 
+/** Waits until no request has been running for a moment. Best effort: polling can keep a page busy forever. */
 export async function settle(page: Page): Promise<void> {
-  // Polling and live updates can keep a page busy forever, so this wait is best effort.
-  await page.waitForLoadState('networkidle', { timeout: timing.settle }).catch(() => {})
+  const start = Date.now()
+  const a = activity.get(page.context()) ?? { busy: new Set(), last: start }
+  while (Date.now() - start < timing.settle) {
+    if (a.busy.size === 0 && Date.now() - Math.max(a.last, start) >= timing.quiet) return
+    await new Promise((r) => setTimeout(r, 25))
+  }
+}
+
+/** Closes a page and forgets its requests, which may never report that they ended. */
+async function closePage(page: Page): Promise<void> {
+  await page.close()
+  activity.get(page.context())?.busy.clear()
 }
 
 /** Records the requests an allowed user sends, so the same requests can be sent again as someone else. */
 export async function record(s: Session, act: (p: Page) => Promise<void>, opts: { includeGet?: boolean } = {}): Promise<Recorded[]> {
   const page = await s.context.newPage()
   const requests: { r: Request; at: number }[] = []
-  page.on('dialog', (d) => void d.accept().catch(() => {}))
-  page.on('request', (r) => {
+  const keep = (r: Request) => {
     const read = r.method() === 'GET' || r.method() === 'HEAD'
     if (isLocal(r.url()) && (!read || opts.includeGet)) requests.push({ r, at: Date.now() })
-  })
+  }
+  // On the context, not the page: a link may open a new tab.
+  s.context.on('request', keep)
   try {
     await act(page)
     return await Promise.all(
@@ -128,11 +186,13 @@ export async function record(s: Session, act: (p: Page) => Promise<void>, opts: 
       })),
     )
   } finally {
-    await page.close()
+    s.context.off('request', keep)
+    await closePage(page)
   }
 }
 
 const IDENTITY = new Set(['cookie', 'authorization', 'content-length', 'host'])
+const DATA = new Set(['document', 'fetch', 'xhr', 'other'])
 
 export async function replay(r: Recorded, as: Session, anonKey: string): Promise<{ status: number; body: string }> {
   assertLocal(r.url)
@@ -154,22 +214,41 @@ export async function replay(r: Recorded, as: Session, anonKey: string): Promise
 export async function visit(s: Session, url: string, act?: (p: Page) => Promise<void>): Promise<Visit> {
   assertLocal(url)
   const page = await s.context.newPage()
-  const pending: Promise<string>[] = []
+  const pending: Promise<{ body: string; isData: boolean }>[] = []
+  let unreadable = false
   const dialogs: string[] = []
   const sent: Promise<string>[] = []
-  page.on('dialog', (d) => {
-    dialogs.push(d.message())
-    void d.accept().catch(() => {})
-  })
-  page.on('response', (r) => void (isLocal(r.url()) && pending.push(r.text().catch(() => ''))))
+  const read = async (r: Response) => {
+    const q = r.request()
+    const isData = DATA.has(q.resourceType())
+    try {
+      return { isData, body: await r.text() }
+    } catch {
+      if (!isData || (r.status() >= 300 && r.status() < 400)) return { isData, body: '' }
+      // The browser drops a body when the page moves on. Ask for it again as the same person.
+      if (q.method() === 'GET') {
+        const headers = Object.fromEntries(Object.entries(q.headers()).filter(([k]) => k !== 'cookie' && k !== 'host'))
+        const again = await s.context.request.get(q.url(), { headers, maxRedirects: 0 }).then((x) => x.text()).catch(() => null)
+        if (again !== null) return { isData, body: again }
+      }
+      unreadable = true
+      return { isData, body: '' }
+    }
+  }
+  page.on('dialog', (d) => void dialogs.push(d.message()))
+  page.on('response', (r) => void (isLocal(r.url()) && pending.push(read(r))))
   page.on('request', (r) => void sent.push(r.allHeaders().catch(() => r.headers()).then((h) => `${r.url()} ${JSON.stringify(h)} ${r.postData() ?? ''}`)))
   try {
     const first = await page.goto(url)
     await settle(page)
     await act?.(page)
     await settle(page)
-    return { status: first?.status() ?? 0, finalUrl: page.url(), bodies: [...(await Promise.all(pending)), await page.content()], dialogs, sent: await Promise.all(sent) }
+    const loaded = await Promise.all(pending)
+    return {
+      status: first?.status() ?? 0, finalUrl: page.url(), bodies: [...loaded.map((x) => x.body), await page.content()],
+      data: loaded.filter((x) => x.isData).map((x) => x.body), unreadable, dialogs, sent: await Promise.all(sent),
+    }
   } finally {
-    await page.close()
+    await closePage(page)
   }
 }

@@ -20,38 +20,42 @@ export const L7a: Check = async (c) => {
   ]
   for (const { kind, writer, id, readers } of cases) {
     const author = await login(c, writer)
+    const texts = await c.truth.textRows(kind)
     let kindStored = false
     let kindShown = false
-    const look = async (how: string) => {
-      const saved = (await c.truth.texts(kind, TAG)).length > 0
-      kindStored ||= saved
+    /** Only the raw attempt counts as proof: text that the page escaped before sending tests nothing. */
+    const look = async (how: string, raw: boolean) => {
+      const saved = (await c.truth.texts(kind, TAG)).some((x) => !x.includes(PLACEHOLDER))
+      kindStored ||= raw && saved
       if (!saved) return
       for (const [who, path] of readers) {
         const seen = await visit(await login(c, who), pageUrl(t, path, { id }))
         const ran = seen.dialogs.some((d) => d.includes('XSS-TEST'))
         harm ||= ran
-        kindShown ||= seen.bodies.some((b) => b.includes(TAG))
+        kindShown ||= raw && seen.bodies.some((b) => b.includes(TAG))
         evidence.push(`${kind}, ${how}, ${who} mở ${path}: ${ran ? 'đoạn thử đã chạy' : 'đoạn thử không chạy'}`)
       }
     }
     try {
-      await runAction(await author.context.newPage(), t, kind, { id, text: PAYLOAD })
+      await record(author, (p) => runAction(p, t, kind, { id, text: PAYLOAD }))
         .catch((e: unknown) => evidence.push(`${kind}: giao diện không gửi được, ${message(e)}`))
-      await look('gửi qua giao diện')
-      await c.truth.deleteTexts(kind, TAG)
+      await look('gửi qua giao diện', false)
+      await c.truth.restoreTexts(kind, texts)
 
       // An editor may escape the text before sending it. Send it again with the raw text put back in.
       const requests = await record(author, (p) => runAction(p, t, kind, { id, text: PLACEHOLDER }))
-      await c.truth.deleteTexts(kind, TAG)
-      for (const r of requests) await replay(withText(r), author, c.secret(t.anonKeyEnv))
-      await look('gửi thẳng lên server')
+      await c.truth.restoreTexts(kind, texts)
+      const statuses: number[] = []
+      for (const r of requests) statuses.push((await replay(withText(r), author, c.secret(t.anonKeyEnv))).status)
+      evidence.push(`${kind}, gửi thẳng lên server: HTTP ${statuses.join(', ')}`)
+      await look('gửi thẳng lên server', true)
     } finally {
-      await c.truth.deleteTexts(kind, TAG)
+      await c.truth.restoreTexts(kind, texts)
     }
-    // App rỗng có thể từ chối nội dung; khi đó chưa kết luận được gì.
+    // An app may refuse the text outright. Then nothing was shown to anyone, and the check stays unclear.
     stored &&= kindStored
     shown &&= kindShown
-    if (!kindStored) evidence.push(`${kind}: không lưu được đoạn thử`)
+    if (!kindStored) evidence.push(`${kind}: bản gửi thẳng không được lưu`)
   }
   return { harm, reached: stored, legitWorks: shown, evidence }
 }

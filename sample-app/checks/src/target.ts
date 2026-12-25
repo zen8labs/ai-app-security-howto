@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { assertLocal } from './guard.ts'
+import { assertLocal, assertLocalDb } from './guard.ts'
 import type { ActionName, Markers, Role, Target } from './types.ts'
 
 const ROLES: Role[] = ['owner', 'staffA', 'staffB', 'customerA', 'customerB']
@@ -19,9 +19,10 @@ const REQUIRED = [
 ]
 
 const MARKERS: (keyof Markers)[] = [
-  'customerBPhone', 'ownerOnlyPhone', 'ownerPageSecret', 'customerBName', 'fakeAiKey', 'bookingA', 'bookingB', 'bookingUnpaid', 'bookingPaid',
+  'customerBPhone', 'ownerOnlyPhone', 'ownerPageSecrets', 'bookingBTexts', 'customerBName', 'fakeAiKey', 'bookingA', 'bookingB', 'bookingUnpaid', 'bookingPaid',
   'bookingDone', 'paidSession', 'photoB', 'depositCents',
 ]
+const REQUIRED_MARKERS = [...MARKERS, ...ROLES.map((r) => `ownPageText.${r}`)]
 
 export function dig(value: unknown, path: string): unknown {
   return path.split('.').reduce<unknown>((v, key) => (v as Record<string, unknown> | null | undefined)?.[key], value)
@@ -39,10 +40,18 @@ function readJson(file: string, required: readonly string[]): unknown {
 
 export function loadTarget(file: string): Target {
   const target = readJson(file, REQUIRED) as Target
-  for (const url of [target.appUrl, target.supabaseUrl, target.dbUrl]) assertLocal(url)
+  for (const url of [target.appUrl, target.supabaseUrl]) assertLocal(url)
+  assertLocalDb(target.dbUrl)
+  // Paths are glued onto appUrl, so "@host/..." would point somewhere else.
+  const paths = [
+    target.login.path, ...Object.values(target.pages), ...ACTIONS.map((a) => target.actions[a].page),
+    target.stripe.webhookPath, target.stripe.successPath, ...(target.chatRoute ? [target.chatRoute.path] : []),
+  ]
+  const bad = paths.filter((p) => !p.startsWith('/'))
+  if (bad.length > 0) throw new Error(`${file}: đường dẫn phải bắt đầu bằng "/": ${bad.join(', ')}`)
   return target
 }
 
 export function loadMarkers(file: string): Markers {
-  return readJson(file, MARKERS) as Markers
+  return readJson(file, REQUIRED_MARKERS) as Markers
 }

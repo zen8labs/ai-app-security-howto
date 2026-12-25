@@ -17,6 +17,18 @@ test.each([
   ['xuất khách có kiểm tra quyền', L5b, [], 'CHUA_THAY'],
   ['file tạo trong trình duyệt, trang có khóa', L5b, ['client-export'], 'CHUA_THAY'],
   ['file tạo trong trình duyệt, trang mở', L5b, ['client-export', 'L5a'], 'CO_LOI'],
+  ['A mất phiên đăng nhập, mở lịch của B', L4a, ['L4a-any-login', 'dead-customerA'], 'KHONG_RO'],
+  ['A mất phiên đăng nhập, gửi lệnh hủy', L4b, ['dead-customerA'], 'KHONG_RO'],
+  ['A mất phiên đăng nhập, mở trang chủ tiệm', L5a, ['dead-customerA'], 'KHONG_RO'],
+  ['A mất phiên đăng nhập, xuất danh sách', L5b, ['dead-customerA'], 'KHONG_RO'],
+  ['trang lịch chỉ lộ ghi chú của B, tên trên đầu trang là người xem', L4a, ['L4a', 'booking-notes-only'], 'CO_LOI'],
+  ['trang lịch chỉ có ghi chú, A bị chặn', L4a, ['booking-notes-only'], 'CHUA_THAY'],
+  ['database tự đổi updated_at khi trả lịch về', L4b, ['touch'], 'CHUA_THAY'],
+  ['database tự đổi updated_at, server thật sự hở', L4b, ['touch', 'L4b'], 'CO_LOI'],
+  ['trang chủ tiệm gửi dữ liệu rồi mới chuyển trang', L5a, ['L5a-redirect'], 'CO_LOI'],
+  ['trang chủ tiệm gửi doanh thu dạng số thô', L5a, ['L5a-raw'], 'CO_LOI'],
+  ['xuất file tải về, ai cũng lấy được', L5b, ['download-export', 'L5b'], 'CO_LOI'],
+  ['xuất file tải về, có chặn', L5b, ['download-export'], 'CHUA_THAY'],
 ] as const)('%s', async (_name, check, flaws, want) => {
   const got = await verdict(check, { flaws: [...flaws] })
   expect(got.verdict, got.evidence).toBe(want)

@@ -17,6 +17,8 @@ test.each([
   ['app hỏng, L1', L1, { down: true }, 'KHONG_RO'],
   ['app hỏng, L2a', L2a, { down: true }, 'KHONG_RO'],
   ['app hỏng, L2b', L2b, { down: true }, 'KHONG_RO'],
+  ['trình duyệt gọi thẳng dịch vụ AI bên ngoài', L1, { flaws: ['L1-direct'] }, 'CO_LOI'],
+  ['khách mất phiên đăng nhập, L2b', L2b, { flaws: ['dead-customerA'] }, 'KHONG_RO'],
 ] as const)('%s', async (_name, check, opts, want) => {
   const got = await verdict(check, { ...opts, flaws: [...('flaws' in opts ? opts.flaws : [])] })
   expect(got.verdict, got.evidence).toBe(want)

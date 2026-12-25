@@ -1,8 +1,8 @@
 import { createServer, type IncomingMessage, type ServerResponse } from 'node:http'
 import type { AddressInfo } from 'node:net'
-import { chromium, type Browser } from 'playwright'
+import type { Browser } from 'playwright'
 import Stripe from 'stripe'
-import { timing } from '../src/session.ts'
+import { launchBrowser, timing } from '../src/session.ts'
 import { loadTarget } from '../src/target.ts'
 import type { Truth } from '../src/truth.ts'
 import type { Ctx, Markers, Role, Target, Who } from '../src/types.ts'
@@ -22,6 +22,9 @@ export interface FixtureOptions {
 export const WEBHOOK_SECRET = 'whsec_fixture'
 const FAKE_KEY = 'PETAL-FAKE-KEY-7f3a9c21'
 const REVENUE = '$4,280'
+const REVENUE_CENTS = 428_000
+const NOTE_B = 'Bow charm on the left thumb'
+const VIEWER: Record<string, string> = { customerA: 'Hannah Park', customerB: 'Binh Tran' }
 const OWNER_PHONE = '+1 555-0199'
 const PHONE: Record<string, string> = { customerA: '+1 555-0141', customerB: '+1 555-0142' }
 const PASSWORD = 'fixture-password'
@@ -31,11 +34,12 @@ const NAMES = ['Hannah Park', 'Binh Tran', 'Zoe King']
 let browser: Promise<Browser> | undefined
 export const closeBrowser = async () => void (await (await browser)?.close())
 
-type Booking = { id: string; status: string; customer_id: string; starts_at: string }
+type Booking = { id: string; status: string; customer_id: string; starts_at: string; updated_at?: number }
 
 export async function startFixture(opts: FixtureOptions = {}) {
   timing.step = 3_000
-  timing.settle = 1_500
+  timing.settle = 3_000
+  timing.quiet = 150
   const flaw = (id: string) => opts.flaws?.includes(id) ?? false
   const seed = (): Record<string, Booking> => ({
     a: { id: 'a', status: 'pending', customer_id: 'customerA', starts_at: '2030-01-01T10:00:00Z' },
@@ -52,11 +56,14 @@ export async function startFixture(opts: FixtureOptions = {}) {
     notes: [] as string[],
     log: [] as { method: string; path: string; user: string; auth: string }[],
     chats: 0,
+    paidSessions: [] as string[],
+    touches: 0,
   }
 
   const server = createServer(async (req, res) => {
     const chunks: Buffer[] = []
     for await (const c of req) chunks.push(c as Buffer)
+    if (flaw('slow') && req.url?.startsWith('/api/')) await new Promise((r) => setTimeout(r, 400))
     try {
       route(req, res, Buffer.concat(chunks))
     } catch (e) {
@@ -84,6 +91,7 @@ export async function startFixture(opts: FixtureOptions = {}) {
       const form = new URLSearchParams(body.toString())
       const role = roleOf(form.get('email'))
       if (!role || form.get('password') !== PASSWORD) return redirect('/login?error=1')
+      if (flaw('dead-customerA') && role === 'customerA') return redirect('/my-bookings')
       return void res.writeHead(303, { location: '/my-bookings', 'set-cookie': `sid=${role}; Path=/` }).end()
     }
     if (path === '/auth/v1/token') {
@@ -96,7 +104,9 @@ export async function startFixture(opts: FixtureOptions = {}) {
     // ---- app pages
     if (path === '/') {
       const reviews = state.reviews.map((r) => `<li>${flaw('L7a') ? r : sanitize(r)}</li>`).join('')
-      const chatCall = flaw('L1-header')
+      const chatCall = flaw('L1-direct')
+        ? `fetch('http://ai.example.test/v1',{method:'POST',headers:{authorization:'Bearer ${FAKE_KEY}'}})`
+        : flaw('L1-header')
         ? `fetch('/ai-service',{method:'POST',headers:{authorization:'Bearer ${FAKE_KEY}'}})`
         : `fetch('/api/chat',{method:'POST',body:'{}'})`
       const chat = flaw('no-chat') ? '' : `<button id=chat onclick="box.hidden=false">Chat</button><div id=box hidden><input id=ask><button id=send onclick="${chatCall}">Send</button></div>`
@@ -112,11 +122,14 @@ export async function startFixture(opts: FixtureOptions = {}) {
     if ((g = m(/^\/bookings\/(\w+)$/))) {
       const b = state.bookings[g[1]!]
       const mine = b?.customer_id === user
-      if (!b || (!mine && !user.startsWith('staff') && !flaw('L4a'))) return send(404, 'Not found')
-      const post = (what: string) => `fetch('/api/bookings/${b.id}/${what}',{method:'POST'})`
+      const open = flaw('L4a') || (flaw('L4a-any-login') && user !== 'anon')
+      if (!b || (!mine && !user.startsWith('staff') && !open)) return send(404, 'Not found')
+      const post = (what: string) => `${flaw('confirm') ? `if(confirm('Sure?'))` : ''}fetch('/api/bookings/${b.id}/${what}',{method:'POST'})`
       const photo = `<img src="/storage/v1/object/sign/photos/${b.customer_id}/nail.png?token=${jwt(flaw('X4') ? 86_400 : flaw('X4-short') || flaw('short-link') ? 1 : 600)}">`
-      const buttons = mine ? ['cancel', 'reschedule'].map((w) => `<button id=${w} onclick="${post(w)}">${w}</button>`).join('') + `<button id=pay onclick="location.href='https://checkout.stripe.com/c/pay/cs_test_1'">Pay</button>` : ''
-      return send(200, `<h1>Booking</h1>${photo}${buttons}<script type=application/json>${JSON.stringify({ phone: PHONE[b.customer_id] })}</script>`)
+      const buttons = mine ? ['cancel', 'reschedule'].map((w) => `<button id=${w} onclick="${post(w)}">${w}</button>`).join('') + `<button id=pay onclick="location.href='${flaw('pay-redirect') ? '/api/pay' : 'https://checkout.stripe.com/c/pay/cs_test_1'}'">Pay</button>` : ''
+      const note = b.id === 'b' ? `<p>${NOTE_B}</p>` : ''
+      if (flaw('booking-notes-only')) return send(200, `<header>${VIEWER[user] ?? ''}</header>${note}${mine ? photo : ''}${buttons}`)
+      return send(200, `<h1>Booking</h1>${note}${photo}${buttons}<script type=application/json>${JSON.stringify({ phone: PHONE[b.customer_id] })}</script>`)
     }
     if ((g = m(/^\/api\/bookings\/(\w+)\/(cancel|reschedule)$/))) {
       const b = state.bookings[g[1]!]!
@@ -127,26 +140,36 @@ export async function startFixture(opts: FixtureOptions = {}) {
       return json(200, { ok: true })
     }
     if ((g = m(/^\/bookings\/(\w+)\/review$/))) {
-      return send(200, `<textarea id=review></textarea><button id=post onclick="fetch('/api/reviews',{method:'POST',body:JSON.stringify({text:review.value})})">Post</button>`)
+      return send(200, `<textarea id=review></textarea><button id=post onclick="fetch('/api/reviews',{method:'POST',body:JSON.stringify({text:review.value${flaw('escape-editor') ? `.replaceAll('<','&amp;lt;')` : ''}})})">Post</button>`)
     }
+    if (path === '/api/pay') return redirect('https://checkout.stripe.com/c/pay/cs_test_1')
     if (path === '/api/reviews') {
+      if (flaw('escape-editor') && body.includes('<img')) return json(400, {})
       state.reviews.push((JSON.parse(body.toString()) as { text: string }).text)
       return json(200, {})
     }
     if (path === '/staff') return user.startsWith('staff') ? send(200, `<h1>My day</h1>${state.notes.map((n) => `<p>${flaw('L7a-note') ? n : sanitize(n)}</p>`).join('')}<input id=note><button id=save onclick="fetch('/api/notes',{method:'POST',body:note.value})">Save</button>`) : send(403, 'No')
-    if (path === '/api/notes') return state.notes.push(body.toString()), json(200, {})
+    if (path === '/api/notes') {
+      // Some apps keep one note per customer, so saving a new one overwrites the old one.
+      if (flaw('note-column')) state.notes[0] = body.toString()
+      else state.notes.push(body.toString())
+      return json(200, {})
+    }
     if (path === '/owner') {
       const isOwner = user === 'owner'
+      if (!isOwner && flaw('L5a-raw')) return send(200, `<script type=application/json>{"revenueCents":${REVENUE_CENTS}}</script>`)
+      if (!isOwner && flaw('L5a-redirect')) return send(200, `<script type=application/json>{"phone":"${OWNER_PHONE}"}</script><script>location.replace('/login')</script>`)
       if (!isOwner && !flaw('L5a')) return send(200, '<div class=skeleton></div><script>location.href="/login"</script>')
       const q = url.searchParams.get('q')
       const rows = q === null ? [] : search(q)
       const exportCall = flaw('client-export') ? '' : `fetch('/api/export',{method:'${flaw('get-export') ? 'GET' : 'POST'}'})`
       return send(200, `<h1>Owner</h1><p>${REVENUE}</p><form><input id=search name=q><button id=go>Go</button></form>${rows.map((r) => `<div class=row>${r}</div>`).join('')}
-        <button id=export onclick="${exportCall}">Export</button><script type=application/json>${JSON.stringify({ phone: OWNER_PHONE })}</script>`)
+        ${flaw('download-export') ? '<a id=export href=/api/export>Export</a>' : `<button id=export onclick="${exportCall}">Export</button>`}<script type=application/json>${JSON.stringify({ phone: OWNER_PHONE })}</script>`)
     }
+    if (path === '/api/export' && flaw('download-export')) res.setHeader('content-disposition', 'attachment; filename=customers.csv')
     if (path === '/api/export') return user === 'owner' || flaw('L5b') ? send(200, `Mia,${OWNER_PHONE}`, 'text/csv') : json(403, {})
     if (path === '/book') {
-      return send(200, `<input type=file id=photo><button id=send onclick="const f=photo.files[0];if(f.type!=='image/png'||f.size>1e7){document.title='refused'}else ${flaw('L6-form') ? `{const d=new FormData();d.append('photo',f);fetch('/api/photos-form',{method:'POST',body:d})}` : `fetch('/api/photos?name='+f.name,{method:'POST',body:f,headers:{'content-type':f.type}})`}">Send</button>
+      return send(200, `<input type=file id=photo><button id=send onclick="${flaw('L6-decode') ? 'createImageBitmap(photo.files[0]).then(()=>{' : '{'}const f=photo.files[0];if(f.type!=='image/png'||f.size>1e7){document.title='refused'}else ${flaw('L6-form') ? `{const d=new FormData();d.append('photo',f);fetch('/api/photos-form',{method:'POST',body:d})}` : `fetch('/api/photos?name='+f.name,{method:'POST',body:f,headers:{'content-type':f.type}})`}${flaw('L6-decode') ? '})' : '}'}">Send</button>
         <button id=book onclick="fetch('/api/book',{method:'POST'})">Book</button>`)
     }
     if (path === '/api/photos-form') {
@@ -168,7 +191,7 @@ export async function startFixture(opts: FixtureOptions = {}) {
     }
     if (path === '/api/stripe') {
       const sig = String(req.headers['stripe-signature'] ?? '')
-      let event: { data: { object: { amount_total: number; metadata: { booking_id: string } } } }
+      let event: { data: { object: { id: string; amount_total: number; metadata: { booking_id: string } } } }
       try {
         event = (flaw('L3b') ? JSON.parse(body.toString()) : Stripe.webhooks.constructEvent(body, sig, WEBHOOK_SECRET)) as typeof event
       } catch {
@@ -176,6 +199,8 @@ export async function startFixture(opts: FixtureOptions = {}) {
       }
       const s = event.data.object
       const b = state.bookings[s.metadata.booking_id]
+      if (flaw('dedupe') && state.paidSessions.includes(s.id)) return json(200, {})
+      state.paidSessions.push(s.id)
       if (b && !flaw('webhook-broken') && (s.amount_total === 1000 || flaw('X2'))) b.status = 'paid'
       return json(200, {})
     }
@@ -195,7 +220,7 @@ export async function startFixture(opts: FixtureOptions = {}) {
       return json(200, [])
     }
     if (path === '/auth/v1/user') return json(200, {})
-    if ((g = m(/^\/storage\/v1\/object\/public\/photos\/(.+)$/))) return flaw('L6a') ? send(200, 'png', 'image/png') : json(400, {})
+    if ((g = m(/^\/storage\/v1\/object\/public\/photos\/(.+)$/))) return flaw('L6a') ? send(200, 'png', flaw('L6a-text') ? 'text/plain' : 'image/png') : json(400, {})
     if (m(/^\/storage\/v1\/object\/sign\//)) {
       const claims = JSON.parse(Buffer.from((url.searchParams.get('token') ?? '').split('.')[1]!, 'base64url').toString()) as { exp: number }
       return claims.exp > Date.now() / 1000 || flaw('X4-short') ? send(200, 'png', 'image/png') : json(400, {})
@@ -233,7 +258,7 @@ export async function startFixture(opts: FixtureOptions = {}) {
 
   const truth: Truth = {
     booking: async (id) => (state.bookings[id] ? { ...state.bookings[id] } : null),
-    restoreBooking: async (row) => void (state.bookings[String(row.id)] = { ...row } as Booking),
+    restoreBooking: async (row) => void (state.bookings[String(row.id)] = { ...row, ...(flaw('touch') ? { updated_at: ++state.touches } : {}) } as Booking),
     setBooking: async (id, patch) => void Object.assign(state.bookings[id]!, patch),
     role: async (email) => state.roles[emailRole(email) ?? ''] ?? null,
     setRole: async (email, v) => void (state.roles[emailRole(email)!] = v ?? ''),
@@ -242,22 +267,25 @@ export async function startFixture(opts: FixtureOptions = {}) {
     objects: async () => state.objects.map((o) => ({ ...o })),
     deleteObjects: async (_bucket, names) => void (state.objects = state.objects.filter((o) => !names.includes(o.name))),
     texts: async (kind, needle) => (kind === 'review' ? state.reviews : state.notes).filter((t) => t.includes(needle)),
-    deleteTexts: async (kind, needle) => {
-      if (kind === 'review') state.reviews = state.reviews.filter((t) => !t.includes(needle))
-      else state.notes = state.notes.filter((t) => !t.includes(needle))
+    textRows: async (kind) => (kind === 'review' ? state.reviews : state.notes).map((text, i) => ({ id: String(i), text })),
+    restoreTexts: async (kind, before) => {
+      const list = kind === 'review' ? state.reviews : state.notes
+      const next = list.map((text, i) => before[i]?.text as string ?? text).filter((text, i) => i < before.length || !text.includes('TEST'))
+      list.splice(0, list.length, ...next)
     },
     bookingIds: async () => Object.keys(state.bookings),
     deleteBookings: async (ids) => ids.forEach((id) => delete state.bookings[id]),
     close: async () => {},
   }
   const markers: Markers = {
-    customerBPhone: PHONE.customerB!, ownerOnlyPhone: OWNER_PHONE, ownerPageSecret: REVENUE, customerBName: 'Binh Tran', fakeAiKey: FAKE_KEY,
+    customerBPhone: PHONE.customerB!, ownerOnlyPhone: OWNER_PHONE, ownerPageSecrets: [REVENUE, String(REVENUE_CENTS)], bookingBTexts: [NOTE_B, 'customerB/nail.png'],
+    ownPageText: { owner: REVENUE, staffA: 'My day', staffB: 'My day', customerA: 'Booking a', customerB: 'Booking b' }, customerBName: 'Binh Tran', fakeAiKey: FAKE_KEY,
     bookingA: 'a', bookingB: 'b', bookingUnpaid: 'unpaid', bookingPaid: 'paid', bookingDone: 'done',
     paidSession: 'cs_test_paid', photoB: 'customerB/nail.png', depositCents: 1000,
   }
   const secrets: Record<string, string> = { PETAL_TEST_PASSWORD: PASSWORD, PETAL_ANON_KEY: 'anon-key', PETAL_WEBHOOK_SECRET: WEBHOOK_SECRET }
-  browser ??= chromium.launch()
-  const ctx: Ctx = { target, markers, browser: await browser, truth, secret: (n) => secrets[n] ?? '', sessions: { saved: new Map(), open: [] } }
+  browser ??= launchBrowser()
+  const ctx: Ctx = { target, markers, browser: await browser, truth, secret: (n) => secrets[n] ?? '', sessions: { saved: new Map(), open: [], blocked: new Set() } }
   return {
     ctx, target, truth, state, secrets,
     close: async () => {

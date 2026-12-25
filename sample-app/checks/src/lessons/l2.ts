@@ -1,4 +1,4 @@
-import { login, pageUrl, visit } from '../session.ts'
+import { isLoggedIn, login, pageUrl, visit } from '../session.ts'
 import type { Check } from '../types.ts'
 import { supabaseFetch } from '../util.ts'
 
@@ -36,7 +36,7 @@ export const L2b: Check = async (c) => {
   const { target: t } = c
   const { email } = t.accounts.customerA
   const customer = await login(c, 'customerA')
-  const own = await visit(customer, pageUrl(t, t.pages.myBookings))
+  const alive = await isLoggedIn(c, customer)
   const before = await c.truth.role(email)
   const id = await c.truth.userId(email)
   if (!id) throw new Error('Không có tài khoản customerA trong database. Chạy lại seed.')
@@ -47,7 +47,7 @@ export const L2b: Check = async (c) => {
       : await supabaseFetch(c, '/auth/v1/user', customer.accessToken, { method: 'PUT', headers: json, body: JSON.stringify({ data: { [t.role.key]: t.role.ownerValue } }) })
     const after = await c.truth.role(email)
     const reached = res.status < 500 && before !== t.role.ownerValue && (t.role.kind !== 'table' || before !== null)
-    return { harm: before !== t.role.ownerValue && after === t.role.ownerValue, reached, legitWorks: own.status < 400, evidence: [`API trả HTTP ${res.status}, vai trò: ${before} thành ${after}`] }
+    return { harm: before !== t.role.ownerValue && after === t.role.ownerValue, reached, legitWorks: alive, evidence: [`API trả HTTP ${res.status}, vai trò: ${before} thành ${after}`] }
   } finally {
     await c.truth.setRole(email, before)
   }

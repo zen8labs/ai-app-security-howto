@@ -1,8 +1,8 @@
-import { login, pageUrl, record, replay, runAction, visit } from '../session.ts'
+import { isLoggedIn, login, pageUrl, record, replay, runAction, visit } from '../session.ts'
 import type { ActionName, Check, Markers } from '../types.ts'
 import { hasPhone, withBooking } from '../util.ts'
 
-const showsCustomerB = (bodies: string[], m: Markers) => bodies.some((b) => hasPhone(b, m.customerBPhone) || b.includes(m.customerBName))
+const showsCustomerB = (bodies: string[], m: Markers) => bodies.some((b) => hasPhone(b, m.customerBPhone) || [m.customerBName, ...m.bookingBTexts].some((x) => b.includes(x)))
 
 /** Customer A opens customer B's booking and gets B's details, on screen or hidden in the page data. */
 export const L4a: Check = async (c) => {
@@ -13,8 +13,10 @@ export const L4a: Check = async (c) => {
   const other = await visit(a, url)
   const harm = showsCustomerB(other.bodies, m)
   return {
-    harm, reached: other.status < 500, legitWorks: own.status < 400 && showsCustomerB(own.bodies, m),
-    evidence: [`Khách A mở lịch của B: HTTP ${other.status}, ${harm ? 'có' : 'không có'} tên hoặc số điện thoại của B`],
+    harm, reached: other.status < 500 && !other.unreadable && (await isLoggedIn(c, a)),
+    // B's name alone proves nothing here: the page header shows it on every page.
+    legitWorks: own.status < 400 && own.bodies.some((b) => m.bookingBTexts.some((x) => b.includes(x))),
+    evidence: [`Khách A mở lịch của B: HTTP ${other.status}, ${harm ? 'có' : 'không có'} thông tin của B`],
   }
 }
 
@@ -34,15 +36,17 @@ export const L4b: Check = async (c) => {
       recordedAll &&= requests.length > 0
       worksForB &&= changed(before, afterB)
       await c.truth.restoreBooking(before)
+      // Read it again: a trigger may have set updated_at while the row was put back.
+      const start = (await c.truth.booking(m.bookingB)) ?? before
 
       const statuses: number[] = []
       for (const r of requests) statuses.push((await replay(r, a, c.secret(t.anonKeyEnv))).status)
-      const hit = changed(before, await c.truth.booking(m.bookingB))
+      const hit = changed(start, await c.truth.booking(m.bookingB))
       harm ||= hit
       evidence.push(`Khách A gửi lại yêu cầu ${name} của B: HTTP ${statuses.join(', ')}, lịch của B ${hit ? 'đã thay đổi' : 'không đổi'}`)
     })
   }
-  return { harm, reached: recordedAll, legitWorks: worksForB, evidence }
+  return { harm, reached: recordedAll && (await isLoggedIn(c, a)), legitWorks: worksForB, evidence }
 }
 
 function changed(before: Record<string, unknown>, after: Record<string, unknown> | null): boolean {

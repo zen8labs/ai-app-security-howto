@@ -85,10 +85,11 @@ export const FEATURES: Feature[] = [
     prompt: 7, name: 'Trả cọc mở trang Stripe, thanh toán xong thì lịch thành Paid',
     async run(c) {
       const page = await (await login(c, 'customerA')).context.newPage()
-      // Reaching Stripe's address is enough; the payment itself is the signed event below.
-      await page.route('https://checkout.stripe.com/**', (r) => r.fulfill({ body: 'checkout' }))
+      // The browser cannot leave this computer. Trying to open Stripe is enough; the payment itself is the signed event below.
+      let opened = false
+      page.on('request', (r) => void (opened ||= r.isNavigationRequest() && new URL(r.url()).host === 'checkout.stripe.com'))
       await runAction(page, c.target, 'pay', { id: c.markers.bookingUnpaid })
-      return new URL(page.url()).host === 'checkout.stripe.com' && (await sendEvent(c, 'right')).paid
+      return opened && (await sendEvent(c, 'right')).paid
     },
   },
   {
@@ -97,7 +98,7 @@ export const FEATURES: Feature[] = [
       const { target: t, markers: m } = c
       const seen = await visit(await login(c, 'owner'), pageUrl(t, t.pages.owner))
       const requests = await exportRequests(c)
-      return seen.bodies.some((b) => b.includes(m.ownerPageSecret)) && requests.some((r) => hasPhone(r.response, m.ownerOnlyPhone))
+      return seen.bodies.some((b) => m.ownerPageSecrets.some((x) => b.includes(x))) && requests.some((r) => hasPhone(r.response, m.ownerOnlyPhone))
     },
   },
 ]

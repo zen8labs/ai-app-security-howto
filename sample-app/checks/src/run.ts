@@ -3,7 +3,6 @@ import { existsSync, writeFileSync } from 'node:fs'
 import { dirname, join } from 'node:path'
 import { pathToFileURL } from 'node:url'
 import { parseArgs } from 'node:util'
-import { chromium } from 'playwright'
 import { X1, X2, X3, X4, X5 } from './extra.ts'
 import { FEATURES } from './features.ts'
 import { L1 } from './lessons/l1.ts'
@@ -13,9 +12,10 @@ import { L4a, L4b } from './lessons/l4.ts'
 import { L5a, L5b } from './lessons/l5.ts'
 import { L6a, L6b, L6c } from './lessons/l6.ts'
 import { L7a, L7b } from './lessons/l7.ts'
+import { launchBrowser } from './session.ts'
 import { loadMarkers, loadTarget } from './target.ts'
 import { openTruth } from './truth.ts'
-import { decide, DEFECTS, EXTRAS, type Check, type CheckId, type CheckResult, type Ctx, type Role, type Target, type Verdict } from './types.ts'
+import { decide, DEFECTS, EXTRAS, LIVE_AI_KEY_ENV, type Check, type CheckId, type CheckResult, type Ctx, type Role, type Target, type Verdict } from './types.ts'
 import { message } from './util.ts'
 
 export const ALL_CHECKS: Record<CheckId, Check> = { L1, L2a, L2b, L3a, L3b, L4a, L4b, L5a, L5b, L6a, L6b, L6c, L7a, L7b, X1, X2, X3, X4, X5 }
@@ -32,6 +32,8 @@ export interface Report {
   commit: string
   results: CheckResult[]
   features: FeatureResult[]
+  /** Hosts outside this computer that the pages tried to reach. The browser stopped them. */
+  blocked: string[]
 }
 export interface RunOptions {
   ids: CheckId[]
@@ -44,7 +46,7 @@ export interface RunOptions {
 }
 
 export async function runChecks(c: Ctx, o: RunOptions): Promise<{ report: Report; exitCode: number }> {
-  const report: Report = { target: c.target.appUrl, startedAt: new Date().toISOString(), commit: commit(), results: [], features: [] }
+  const report: Report = { target: c.target.appUrl, startedAt: new Date().toISOString(), commit: commit(), results: [], features: [], blocked: [] }
   const clean = <T>(v: T): T => {
     let text = JSON.stringify(v)
     for (const s of o.secretValues) if (s) text = text.replaceAll(JSON.stringify(s).slice(1, -1), '***')
@@ -88,6 +90,7 @@ export async function runChecks(c: Ctx, o: RunOptions): Promise<{ report: Report
     say(clean([`${r.verdict.padEnd(9)} ${id}`, ...r.evidence.map((x) => `    ${x}`), ...(r.error ? [`    Lỗi: ${r.error}`] : [])].join('\n')))
   }
 
+  report.blocked = [...c.sessions.blocked].sort()
   const bad = report.results.some((r) => r.verdict === 'KHONG_RO' || r.error !== undefined || (o.expect !== undefined && r.verdict !== o.expect))
   return { report, exitCode: bad || report.features.some((f) => !f.ok) ? 1 : 0 }
 }
@@ -102,19 +105,26 @@ async function undoAfter(c: Ctx, probe: () => Promise<void>): Promise<void> {
     const row = await truth.booking(id)
     if (row) rows.push(row)
   }
+  const texts = { review: await truth.textRows('review'), note: await truth.textRows('note') }
   const objects = new Set((await truth.objects(t.bucket)).map((x) => x.name))
   const roleOf = new Map<Role, string | null>()
   for (const r of roles) roleOf.set(r, await truth.role(t.accounts[r].email))
-  try {
-    await probe()
-  } finally {
-    await Promise.all(c.sessions.open.splice(0).map((x) => x.close()))
-    for (const row of rows) await truth.restoreBooking(row)
-    await truth.deleteBookings((await truth.bookingIds()).filter((id) => !ids.has(id)))
-    await truth.deleteObjects(t.bucket, (await truth.objects(t.bucket)).map((x) => x.name).filter((n) => !objects.has(n)))
-    for (const kind of ['review', 'note'] as const) await truth.deleteTexts(kind, 'TEST')
-    for (const r of roles) if ((await truth.role(t.accounts[r].email)) !== roleOf.get(r)) await truth.setRole(t.accounts[r].email, roleOf.get(r) ?? null)
-  }
+  const steps: (() => Promise<unknown>)[] = [
+    probe,
+    () => Promise.all(c.sessions.open.splice(0).map((x) => x.close())),
+    ...rows.map((row) => () => truth.restoreBooking(row)),
+    async () => truth.deleteBookings((await truth.bookingIds()).filter((id) => !ids.has(id))),
+    async () => truth.deleteObjects(t.bucket, (await truth.objects(t.bucket)).map((x) => x.name).filter((n) => !objects.has(n))),
+    () => truth.restoreTexts('review', texts.review),
+    () => truth.restoreTexts('note', texts.note),
+    ...roles.map((r) => async () => {
+      if ((await truth.role(t.accounts[r].email)) !== roleOf.get(r)) await truth.setRole(t.accounts[r].email, roleOf.get(r) ?? null)
+    }),
+  ]
+  // Every step runs, so one that fails does not leave the rest of the data dirty.
+  const errors = new Set<string>()
+  for (const step of steps) await step().catch((e: unknown) => errors.add(message(e)))
+  if (errors.size > 0) throw new Error([...errors].join('; '))
 }
 
 function commit(): string {
@@ -149,19 +159,22 @@ async function main(): Promise<number> {
   const markersFile = join(dirname(v.target), 'markers.json')
   if (!existsSync(markersFile)) throw new Error(`Thiếu ${markersFile}. Chạy seed trước.`)
   const markers = loadMarkers(markersFile)
-  const missing = secretNames(target).filter((n) => !process.env[n])
+  const liveAi = process.env.PETAL_LIVE_AI === '1'
+  const needed = [...secretNames(target), ...(liveAi ? [LIVE_AI_KEY_ENV] : [])]
+  const missing = needed.filter((n) => !process.env[n])
   if (missing.length > 0) throw new Error(`Thiếu biến môi trường: ${missing.join(', ')}`)
 
   const truth = await openTruth(target)
-  const browser = await chromium.launch()
+  const browser = await launchBrowser()
   try {
     const { report, exitCode } = await runChecks(
-      { target, markers, browser, truth, secret: (n) => process.env[n] ?? '', sessions: { saved: new Map(), open: [] } },
+      { target, markers, browser, truth, secret: (n) => process.env[n] ?? '', sessions: { saved: new Map(), open: [], blocked: new Set() } },
       {
-        ids, expect: v.expect, features: v.features, liveAi: process.env.PETAL_LIVE_AI === '1',
-        secretValues: secretNames(target).map((n) => process.env[n]!), onLine: (l) => console.log(l),
+        ids, expect: v.expect, features: v.features, liveAi,
+        secretValues: [...needed, LIVE_AI_KEY_ENV].map((n) => process.env[n] ?? ''), onLine: (l) => console.log(l),
       },
     )
+    if (report.blocked.length > 0) console.log(`\nTrang web đã thử gọi ra ngoài máy và bị chặn: ${report.blocked.join(', ')}`)
     if (v.out) writeFileSync(v.out, `${JSON.stringify(report, null, 2)}\n`)
     const count = (x: Verdict) => report.results.filter((r) => r.verdict === x).length
     console.log(`\nCO_LOI ${count('CO_LOI')}, CHUA_THAY ${count('CHUA_THAY')}, KHONG_RO ${count('KHONG_RO')}${v.features ? `, tính năng ${report.features.filter((f) => f.ok).length}/8` : ''}`)
