@@ -1,0 +1,29 @@
+{
+  "id": "evt_TEST",
+  "object": "event",
+  "api_version": "2026-01-28",
+  "type": "checkout.session.completed",
+  "livemode": false,
+  "created": 1767225600,
+  "pending_webhooks": 1,
+  "data": {
+    "object": {
+      "id": "cs_test_petal",
+      "object": "checkout.session",
+      "mode": "payment",
+      "status": "complete",
+      "payment_status": "paid",
+      "currency": "usd",
+      "amount_subtotal": 1000,
+      "amount_total": 1000,
+      "client_reference_id": null,
+      "customer_details": {
+        "email": "customer.a@example.com",
+        "name": "TEST Customer"
+      },
+      "livemode": false,
+      "metadata": {},
+      "payment_intent": "pi_test_petal"
+    }
+  }
+}
