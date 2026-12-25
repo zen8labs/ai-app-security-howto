@@ -45,6 +45,14 @@ test('visit trả cả nội dung không hiện trên màn hình', async () => {
   expect(seen.bodies.join('\n')).toContain('+1 555-0142')
 })
 
+test('mỗi vai trò chỉ đăng nhập một lần trong một lượt chạy', async () => {
+  const fx = await fixture()
+  for (let i = 0; i < 3; i++) await login(fx.ctx, 'customerA')
+  expect(fx.state.log.filter((l) => l.path === '/auth/v1/token')).toHaveLength(1)
+  const again = await visit(await login(fx.ctx, 'customerA'), `${fx.target.appUrl}/my-bookings`)
+  expect(again.bodies.join()).toContain('Booking a')
+})
+
 test('login sai mật khẩu thì ném lỗi, không in mật khẩu', async () => {
   const fx = await fixture()
   fx.secrets.PETAL_TEST_PASSWORD = 'wrong-secret'

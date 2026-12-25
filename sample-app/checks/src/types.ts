@@ -1,4 +1,4 @@
-import type { Browser } from 'playwright'
+import type { Browser, BrowserContext } from 'playwright'
 import type { Truth } from './truth.ts'
 
 export type Verdict = 'CO_LOI' | 'CHUA_THAY' | 'KHONG_RO'
@@ -104,6 +104,14 @@ export interface Ctx {
   browser: Browser
   truth: Truth
   secret(envName: string): string
+  sessions: SessionStore
+}
+
+/** Each role logs in once per run, because Supabase limits how often one address may log in. */
+export interface SessionStore {
+  saved: Map<Role, { state: Awaited<ReturnType<BrowserContext['storageState']>>; accessToken: string }>
+  /** Contexts to close when the current check ends. */
+  open: BrowserContext[]
 }
 
 export type Check = (c: Ctx) => Promise<Observation>

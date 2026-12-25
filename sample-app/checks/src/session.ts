@@ -36,8 +36,11 @@ export async function login(c: Ctx, who: Who): Promise<Session> {
   const { target: t } = c
   assertLocal(t.appUrl)
   assertLocal(t.supabaseUrl)
-  const context = await c.browser.newContext()
+  const saved = who === 'anon' ? undefined : c.sessions.saved.get(who)
+  const context = await c.browser.newContext(saved ? { storageState: saved.state } : {})
+  c.sessions.open.push(context)
   if (who === 'anon') return { who, context, accessToken: null }
+  if (saved) return { who, context, accessToken: saved.accessToken }
 
   const { email, passwordEnv } = t.accounts[who]
   const password = c.secret(passwordEnv)
@@ -61,7 +64,9 @@ export async function login(c: Ctx, who: Who): Promise<Session> {
     body: JSON.stringify({ email, password }),
   })
   if (!res.ok) throw new Error(`Supabase không cấp token cho ${who} (HTTP ${res.status})`)
-  return { who, context, accessToken: ((await res.json()) as { access_token: string }).access_token }
+  const { access_token: accessToken } = (await res.json()) as { access_token: string }
+  c.sessions.saved.set(who, { state: await context.storageState(), accessToken })
+  return { who, context, accessToken }
 }
 
 export function pageUrl(t: Target, path: string, vars: Record<string, string> = {}): string {

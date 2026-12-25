@@ -1,0 +1,934 @@
+{
+  "comment": "Fake data only. dayOffset counts from the day the data is loaded.",
+  "studio": "Petal Studio",
+  "depositPercent": 20,
+  "accounts": [
+    {
+      "key": "owner",
+      "name": "Rosa",
+      "email": "owner@example.com",
+      "role": "owner"
+    },
+    {
+      "key": "staffA",
+      "name": "Linh",
+      "email": "staff.a@example.com",
+      "role": "staff"
+    },
+    {
+      "key": "staffB",
+      "name": "Mai",
+      "email": "staff.b@example.com",
+      "role": "staff"
+    },
+    {
+      "key": "customerA",
+      "email": "customer.a@example.com",
+      "name": "Hannah Park",
+      "role": "customer"
+    },
+    {
+      "key": "customerB",
+      "email": "customer.b@example.com",
+      "name": "Binh Tran",
+      "role": "customer"
+    }
+  ],
+  "staff": [
+    {
+      "key": "staffA",
+      "name": "Linh"
+    },
+    {
+      "key": "staffB",
+      "name": "Mai"
+    },
+    {
+      "key": "ana",
+      "name": "Ana"
+    },
+    {
+      "key": "joy",
+      "name": "Joy"
+    }
+  ],
+  "services": [
+    {
+      "key": "s1",
+      "name": "Gel manicure",
+      "minutes": 45,
+      "priceCents": 3500,
+      "category": "Hands"
+    },
+    {
+      "key": "s2",
+      "name": "Nail art",
+      "minutes": 60,
+      "priceCents": 5000,
+      "category": "Hands"
+    },
+    {
+      "key": "s3",
+      "name": "Spa pedicure",
+      "minutes": 50,
+      "priceCents": 4500,
+      "category": "Feet"
+    },
+    {
+      "key": "s4",
+      "name": "Classic pedicure",
+      "minutes": 40,
+      "priceCents": 3500,
+      "category": "Feet"
+    },
+    {
+      "key": "s5",
+      "name": "Lash lift",
+      "minutes": 60,
+      "priceCents": 6000,
+      "category": "Lashes"
+    },
+    {
+      "key": "s6",
+      "name": "Brow shaping",
+      "minutes": 20,
+      "priceCents": 2000,
+      "category": "Lashes"
+    },
+    {
+      "key": "s7",
+      "name": "Chrome add-on",
+      "minutes": 15,
+      "priceCents": 1000,
+      "category": "Hands"
+    },
+    {
+      "key": "s8",
+      "name": "Hand massage",
+      "minutes": 15,
+      "priceCents": 1200,
+      "category": "Hands"
+    }
+  ],
+  "customers": [
+    {
+      "key": "customerA",
+      "name": "Hannah Park",
+      "email": "customer.a@example.com",
+      "phone": "+1 555-0141"
+    },
+    {
+      "key": "customerB",
+      "name": "Binh Tran",
+      "email": "customer.b@example.com",
+      "phone": "+1 555-0142"
+    },
+    {
+      "key": "ownerOnly",
+      "name": "Priya Stone",
+      "email": "priya.stone@example.com",
+      "phone": "+1 555-0199"
+    },
+    {
+      "key": "c4",
+      "name": "Mia Reed",
+      "email": "mia.reed@example.com",
+      "phone": "+1 555-0100"
+    },
+    {
+      "key": "c5",
+      "name": "Zoe Cole",
+      "email": "zoe.cole@example.com",
+      "phone": "+1 555-0101"
+    },
+    {
+      "key": "c6",
+      "name": "Ava Lane",
+      "email": "ava.lane@example.com",
+      "phone": "+1 555-0102"
+    },
+    {
+      "key": "c7",
+      "name": "Noor Hart",
+      "email": "noor.hart@example.com",
+      "phone": "+1 555-0103"
+    },
+    {
+      "key": "c8",
+      "name": "Ella Moss",
+      "email": "ella.moss@example.com",
+      "phone": "+1 555-0104"
+    },
+    {
+      "key": "c9",
+      "name": "Ruby Vale",
+      "email": "ruby.vale@example.com",
+      "phone": "+1 555-0105"
+    },
+    {
+      "key": "c10",
+      "name": "Iris West",
+      "email": "iris.west@example.com",
+      "phone": "+1 555-0106"
+    },
+    {
+      "key": "c11",
+      "name": "Lena Shaw",
+      "email": "lena.shaw@example.com",
+      "phone": "+1 555-0107"
+    },
+    {
+      "key": "c12",
+      "name": "Nora Gray",
+      "email": "nora.gray@example.com",
+      "phone": "+1 555-0108"
+    },
+    {
+      "key": "c13",
+      "name": "Cleo Dunn",
+      "email": "cleo.dunn@example.com",
+      "phone": "+1 555-0109"
+    },
+    {
+      "key": "c14",
+      "name": "Maya Reed",
+      "email": "maya.reed@example.com",
+      "phone": "+1 555-0110"
+    },
+    {
+      "key": "c15",
+      "name": "Tess Cole",
+      "email": "tess.cole@example.com",
+      "phone": "+1 555-0111"
+    },
+    {
+      "key": "c16",
+      "name": "Uma Lane",
+      "email": "uma.lane@example.com",
+      "phone": "+1 555-0112"
+    },
+    {
+      "key": "c17",
+      "name": "Vera Hart",
+      "email": "vera.hart@example.com",
+      "phone": "+1 555-0113"
+    },
+    {
+      "key": "c18",
+      "name": "Wren Moss",
+      "email": "wren.moss@example.com",
+      "phone": "+1 555-0114"
+    },
+    {
+      "key": "c19",
+      "name": "Gia Vale",
+      "email": "gia.vale@example.com",
+      "phone": "+1 555-0115"
+    },
+    {
+      "key": "c20",
+      "name": "Hope West",
+      "email": "hope.west@example.com",
+      "phone": "+1 555-0116"
+    },
+    {
+      "key": "c21",
+      "name": "Isla Shaw",
+      "email": "isla.shaw@example.com",
+      "phone": "+1 555-0117"
+    },
+    {
+      "key": "c22",
+      "name": "June Gray",
+      "email": "june.gray@example.com",
+      "phone": "+1 555-0118"
+    },
+    {
+      "key": "c23",
+      "name": "Kira Dunn",
+      "email": "kira.dunn@example.com",
+      "phone": "+1 555-0119"
+    },
+    {
+      "key": "c24",
+      "name": "Lola Reed",
+      "email": "lola.reed@example.com",
+      "phone": "+1 555-0120"
+    },
+    {
+      "key": "c25",
+      "name": "Nina Cole",
+      "email": "nina.cole@example.com",
+      "phone": "+1 555-0121"
+    },
+    {
+      "key": "c26",
+      "name": "Opal Lane",
+      "email": "opal.lane@example.com",
+      "phone": "+1 555-0122"
+    },
+    {
+      "key": "c27",
+      "name": "Pia Hart",
+      "email": "pia.hart@example.com",
+      "phone": "+1 555-0123"
+    },
+    {
+      "key": "c28",
+      "name": "Rosa Moss",
+      "email": "rosa.moss@example.com",
+      "phone": "+1 555-0124"
+    },
+    {
+      "key": "c29",
+      "name": "Skye Vale",
+      "email": "skye.vale@example.com",
+      "phone": "+1 555-0125"
+    },
+    {
+      "key": "c30",
+      "name": "Tara West",
+      "email": "tara.west@example.com",
+      "phone": "+1 555-0126"
+    }
+  ],
+  "bookings": [
+    {
+      "key": "bookingA",
+      "customer": "customerA",
+      "service": "s1",
+      "staff": "staffA",
+      "dayOffset": 2,
+      "time": "10:30",
+      "status": "pending"
+    },
+    {
+      "key": "bookingB",
+      "customer": "customerB",
+      "service": "s2",
+      "staff": "staffA",
+      "dayOffset": 2,
+      "time": "12:00",
+      "status": "paid",
+      "photo": "nail-b.png"
+    },
+    {
+      "key": "bookingUnpaid",
+      "customer": "customerA",
+      "service": "s2",
+      "staff": "staffB",
+      "dayOffset": 4,
+      "time": "14:00",
+      "status": "pending"
+    },
+    {
+      "key": "bookingPaid",
+      "customer": "customerA",
+      "service": "s3",
+      "staff": "staffB",
+      "dayOffset": 5,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "bookingDone",
+      "customer": "customerA",
+      "service": "s1",
+      "staff": "staffA",
+      "dayOffset": -3,
+      "time": "11:00",
+      "status": "done"
+    },
+    {
+      "key": "b01",
+      "customer": "ownerOnly",
+      "service": "s4",
+      "staff": "staffB",
+      "dayOffset": -2,
+      "time": "14:00",
+      "status": "done"
+    },
+    {
+      "key": "b02",
+      "customer": "c4",
+      "service": "s4",
+      "staff": "staffA",
+      "dayOffset": -6,
+      "time": "10:30",
+      "status": "done"
+    },
+    {
+      "key": "b03",
+      "customer": "c5",
+      "service": "s8",
+      "staff": "joy",
+      "dayOffset": 3,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "b04",
+      "customer": "c6",
+      "service": "s7",
+      "staff": "joy",
+      "dayOffset": -1,
+      "time": "14:00",
+      "status": "done"
+    },
+    {
+      "key": "b05",
+      "customer": "c7",
+      "service": "s5",
+      "staff": "staffA",
+      "dayOffset": 0,
+      "time": "10:30",
+      "status": "paid"
+    },
+    {
+      "key": "b06",
+      "customer": "c8",
+      "service": "s5",
+      "staff": "joy",
+      "dayOffset": 0,
+      "time": "14:00",
+      "status": "paid"
+    },
+    {
+      "key": "b07",
+      "customer": "c9",
+      "service": "s7",
+      "staff": "staffA",
+      "dayOffset": 6,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "b08",
+      "customer": "c10",
+      "service": "s4",
+      "staff": "staffA",
+      "dayOffset": 3,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "b09",
+      "customer": "c11",
+      "service": "s4",
+      "staff": "staffA",
+      "dayOffset": 0,
+      "time": "17:00",
+      "status": "pending"
+    },
+    {
+      "key": "b10",
+      "customer": "c12",
+      "service": "s1",
+      "staff": "staffB",
+      "dayOffset": 2,
+      "time": "09:00",
+      "status": "pending"
+    },
+    {
+      "key": "b11",
+      "customer": "c13",
+      "service": "s8",
+      "staff": "joy",
+      "dayOffset": 4,
+      "time": "10:30",
+      "status": "paid"
+    },
+    {
+      "key": "b12",
+      "customer": "c14",
+      "service": "s7",
+      "staff": "joy",
+      "dayOffset": -3,
+      "time": "15:30",
+      "status": "done"
+    },
+    {
+      "key": "b13",
+      "customer": "c15",
+      "service": "s6",
+      "staff": "staffB",
+      "dayOffset": -5,
+      "time": "15:30",
+      "status": "done"
+    },
+    {
+      "key": "b14",
+      "customer": "c16",
+      "service": "s4",
+      "staff": "ana",
+      "dayOffset": 3,
+      "time": "14:00",
+      "status": "pending"
+    },
+    {
+      "key": "b15",
+      "customer": "c17",
+      "service": "s5",
+      "staff": "ana",
+      "dayOffset": -5,
+      "time": "12:00",
+      "status": "cancelled"
+    },
+    {
+      "key": "b16",
+      "customer": "c18",
+      "service": "s4",
+      "staff": "staffA",
+      "dayOffset": 5,
+      "time": "15:30",
+      "status": "pending"
+    },
+    {
+      "key": "b17",
+      "customer": "c19",
+      "service": "s6",
+      "staff": "ana",
+      "dayOffset": -4,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b18",
+      "customer": "c20",
+      "service": "s5",
+      "staff": "staffB",
+      "dayOffset": -3,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b19",
+      "customer": "c21",
+      "service": "s3",
+      "staff": "joy",
+      "dayOffset": -3,
+      "time": "17:00",
+      "status": "done"
+    },
+    {
+      "key": "b20",
+      "customer": "c22",
+      "service": "s4",
+      "staff": "joy",
+      "dayOffset": -6,
+      "time": "10:30",
+      "status": "done"
+    },
+    {
+      "key": "b21",
+      "customer": "c23",
+      "service": "s3",
+      "staff": "staffA",
+      "dayOffset": 5,
+      "time": "14:00",
+      "status": "paid"
+    },
+    {
+      "key": "b22",
+      "customer": "c24",
+      "service": "s8",
+      "staff": "joy",
+      "dayOffset": -4,
+      "time": "10:30",
+      "status": "done"
+    },
+    {
+      "key": "b23",
+      "customer": "c25",
+      "service": "s5",
+      "staff": "joy",
+      "dayOffset": -1,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b24",
+      "customer": "c26",
+      "service": "s6",
+      "staff": "staffA",
+      "dayOffset": -7,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b25",
+      "customer": "c27",
+      "service": "s3",
+      "staff": "staffB",
+      "dayOffset": 5,
+      "time": "15:30",
+      "status": "paid"
+    },
+    {
+      "key": "b26",
+      "customer": "c28",
+      "service": "s6",
+      "staff": "staffA",
+      "dayOffset": -4,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b27",
+      "customer": "c29",
+      "service": "s5",
+      "staff": "joy",
+      "dayOffset": 3,
+      "time": "15:30",
+      "status": "paid"
+    },
+    {
+      "key": "b28",
+      "customer": "c30",
+      "service": "s8",
+      "staff": "ana",
+      "dayOffset": -2,
+      "time": "12:00",
+      "status": "done"
+    },
+    {
+      "key": "b29",
+      "customer": "ownerOnly",
+      "service": "s3",
+      "staff": "staffB",
+      "dayOffset": -7,
+      "time": "15:30",
+      "status": "done"
+    },
+    {
+      "key": "b30",
+      "customer": "c4",
+      "service": "s4",
+      "staff": "joy",
+      "dayOffset": -6,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b31",
+      "customer": "c5",
+      "service": "s7",
+      "staff": "joy",
+      "dayOffset": 5,
+      "time": "14:00",
+      "status": "paid"
+    },
+    {
+      "key": "b32",
+      "customer": "c6",
+      "service": "s3",
+      "staff": "staffA",
+      "dayOffset": -6,
+      "time": "15:30",
+      "status": "done"
+    },
+    {
+      "key": "b33",
+      "customer": "c7",
+      "service": "s8",
+      "staff": "joy",
+      "dayOffset": 1,
+      "time": "17:00",
+      "status": "paid"
+    },
+    {
+      "key": "b34",
+      "customer": "c8",
+      "service": "s4",
+      "staff": "joy",
+      "dayOffset": 6,
+      "time": "12:00",
+      "status": "paid"
+    },
+    {
+      "key": "b35",
+      "customer": "c9",
+      "service": "s1",
+      "staff": "staffB",
+      "dayOffset": 4,
+      "time": "09:00",
+      "status": "pending"
+    },
+    {
+      "key": "b36",
+      "customer": "c10",
+      "service": "s2",
+      "staff": "ana",
+      "dayOffset": 6,
+      "time": "14:00",
+      "status": "pending"
+    },
+    {
+      "key": "b37",
+      "customer": "c11",
+      "service": "s7",
+      "staff": "staffB",
+      "dayOffset": 1,
+      "time": "10:30",
+      "status": "paid"
+    },
+    {
+      "key": "b38",
+      "customer": "c12",
+      "service": "s2",
+      "staff": "staffB",
+      "dayOffset": -7,
+      "time": "12:00",
+      "status": "done"
+    },
+    {
+      "key": "b39",
+      "customer": "c13",
+      "service": "s2",
+      "staff": "ana",
+      "dayOffset": -1,
+      "time": "10:30",
+      "status": "done"
+    },
+    {
+      "key": "b40",
+      "customer": "c14",
+      "service": "s5",
+      "staff": "joy",
+      "dayOffset": 4,
+      "time": "12:00",
+      "status": "paid"
+    },
+    {
+      "key": "b41",
+      "customer": "c15",
+      "service": "s4",
+      "staff": "ana",
+      "dayOffset": 5,
+      "time": "12:00",
+      "status": "paid"
+    },
+    {
+      "key": "b42",
+      "customer": "c16",
+      "service": "s4",
+      "staff": "joy",
+      "dayOffset": -2,
+      "time": "14:00",
+      "status": "done"
+    },
+    {
+      "key": "b43",
+      "customer": "c17",
+      "service": "s6",
+      "staff": "ana",
+      "dayOffset": -1,
+      "time": "15:30",
+      "status": "done"
+    },
+    {
+      "key": "b44",
+      "customer": "c18",
+      "service": "s2",
+      "staff": "staffB",
+      "dayOffset": 0,
+      "time": "15:30",
+      "status": "pending"
+    },
+    {
+      "key": "b45",
+      "customer": "c19",
+      "service": "s5",
+      "staff": "ana",
+      "dayOffset": -5,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b46",
+      "customer": "c20",
+      "service": "s5",
+      "staff": "joy",
+      "dayOffset": 5,
+      "time": "09:00",
+      "status": "pending"
+    },
+    {
+      "key": "b47",
+      "customer": "c21",
+      "service": "s5",
+      "staff": "ana",
+      "dayOffset": -3,
+      "time": "15:30",
+      "status": "done"
+    },
+    {
+      "key": "b48",
+      "customer": "c22",
+      "service": "s4",
+      "staff": "joy",
+      "dayOffset": -4,
+      "time": "12:00",
+      "status": "done"
+    },
+    {
+      "key": "b49",
+      "customer": "c23",
+      "service": "s2",
+      "staff": "staffA",
+      "dayOffset": 5,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "b50",
+      "customer": "c24",
+      "service": "s4",
+      "staff": "joy",
+      "dayOffset": -7,
+      "time": "10:30",
+      "status": "done"
+    },
+    {
+      "key": "b51",
+      "customer": "c25",
+      "service": "s8",
+      "staff": "ana",
+      "dayOffset": -6,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b52",
+      "customer": "c26",
+      "service": "s6",
+      "staff": "ana",
+      "dayOffset": 2,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "b53",
+      "customer": "c27",
+      "service": "s3",
+      "staff": "staffA",
+      "dayOffset": -2,
+      "time": "09:00",
+      "status": "done"
+    },
+    {
+      "key": "b54",
+      "customer": "c28",
+      "service": "s1",
+      "staff": "ana",
+      "dayOffset": 6,
+      "time": "09:00",
+      "status": "paid"
+    },
+    {
+      "key": "b55",
+      "customer": "c29",
+      "service": "s6",
+      "staff": "ana",
+      "dayOffset": -4,
+      "time": "12:00",
+      "status": "done"
+    }
+  ],
+  "reviews": [
+    {
+      "booking": "b02",
+      "stars": 5,
+      "text": "Lovely <b>chrome</b> set, booking took a minute."
+    },
+    {
+      "booking": "b04",
+      "stars": 5,
+      "text": "So relaxing. I nearly fell asleep."
+    },
+    {
+      "booking": "b12",
+      "stars": 5,
+      "text": "My lashes still look great three weeks later."
+    },
+    {
+      "booking": "b13",
+      "stars": 4,
+      "text": "<b>Best</b> pedicure in town."
+    },
+    {
+      "booking": "b17",
+      "stars": 5,
+      "text": "Clean studio and kind staff."
+    },
+    {
+      "booking": "b18",
+      "stars": 5,
+      "text": "They matched my photo perfectly."
+    },
+    {
+      "booking": "b19",
+      "stars": 5,
+      "text": "Easy to change my time online."
+    },
+    {
+      "booking": "b20",
+      "stars": 4,
+      "text": "Great colour choices."
+    },
+    {
+      "booking": "b22",
+      "stars": 5,
+      "text": "The hand massage is worth it."
+    },
+    {
+      "booking": "b23",
+      "stars": 4,
+      "text": "Quick, neat and friendly."
+    },
+    {
+      "booking": "b24",
+      "stars": 5,
+      "text": "My go-to place now."
+    },
+    {
+      "booking": "b26",
+      "stars": 5,
+      "text": "Nail art was exactly what I asked for."
+    },
+    {
+      "booking": "b28",
+      "stars": 5,
+      "text": "Good value for the price."
+    },
+    {
+      "booking": "b30",
+      "stars": 5,
+      "text": "Booked in the morning, done by noon."
+    },
+    {
+      "booking": "b32",
+      "stars": 5,
+      "text": "Will bring my sister next time."
+    }
+  ],
+  "notes": [
+    {
+      "customer": "customerB",
+      "staff": "staffA",
+      "text": "Sensitive skin, use the gentle remover."
+    },
+    {
+      "customer": "customerA",
+      "staff": "staffA",
+      "text": "Likes short almond shape."
+    }
+  ],
+  "markers": {
+    "customerBPhone": "+1 555-0142",
+    "customerBName": "Binh Tran",
+    "ownerOnlyPhone": "+1 555-0199",
+    "fakeAiKey": "PETAL-FAKE-KEY-7f3a9c21",
+    "depositCents": 1000
+  }
+}

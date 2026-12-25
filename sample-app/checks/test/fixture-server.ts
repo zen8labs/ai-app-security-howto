@@ -257,7 +257,7 @@ export async function startFixture(opts: FixtureOptions = {}) {
   }
   const secrets: Record<string, string> = { PETAL_TEST_PASSWORD: PASSWORD, PETAL_ANON_KEY: 'anon-key', PETAL_WEBHOOK_SECRET: WEBHOOK_SECRET }
   browser ??= chromium.launch()
-  const ctx: Ctx = { target, markers, browser: await browser, truth, secret: (n) => secrets[n] ?? '' }
+  const ctx: Ctx = { target, markers, browser: await browser, truth, secret: (n) => secrets[n] ?? '', sessions: { saved: new Map(), open: [] } }
   return {
     ctx, target, truth, state, secrets,
     close: async () => {
