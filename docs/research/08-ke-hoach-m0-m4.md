@@ -105,6 +105,8 @@ brew install node@24 stripe-cli gitleaks supabase/tap/supabase
 
 ### Task 2 (M1): Dựng `raw`
 
+Làm trên máy khác: chạy `experiments/lab/pack.sh` để tạo `petal-kit.zip`, gồm prompt, script và hướng dẫn từng bước (nguồn: `experiments/lab/kit/`). Gói không nhắc tới các lỗi cần tìm. Task 1 Step 8 không nằm trong gói; Huy làm trên máy mình trước Task 10.
+
 **Interfaces — Produces:** `~/petal-lab/studio` tại tag `raw-v1`; `logs/journal.md`; `logs/<tag>.sql`; `logs/stripe-event.json`; `logs/requests.md`.
 
 Làm lần lượt với 11 prompt. Mỗi prompt:

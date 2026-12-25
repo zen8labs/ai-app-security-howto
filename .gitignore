@@ -1,4 +1,5 @@
 .DS_Store
+experiments/lab/petal-kit.zip
 .env
 .env.*
 !.env.example
