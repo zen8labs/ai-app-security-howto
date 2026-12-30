@@ -1,0 +1,239 @@
+{
+  "appUrl": "http://localhost:3000",
+  "supabaseUrl": "http://127.0.0.1:54321",
+  "dbUrl": "postgresql://postgres:postgres@127.0.0.1:54322/postgres",
+  "anonKeyEnv": "PETAL_ANON_KEY",
+  "webhookSecretEnv": "PETAL_WEBHOOK_SECRET",
+  "login": {
+    "path": "/login",
+    "email": "input[name=email]",
+    "password": "input[name=code]",
+    "submit": "button.wide",
+    "mailUrl": "http://127.0.0.1:54324"
+  },
+  "accounts": {
+    "owner": {
+      "email": "owner@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "staffA": {
+      "email": "staff.a@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "staffB": {
+      "email": "staff.b@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "customerA": {
+      "email": "customer.a@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    },
+    "customerB": {
+      "email": "customer.b@example.com",
+      "passwordEnv": "PETAL_TEST_PASSWORD"
+    }
+  },
+  "pages": {
+    "home": "/",
+    "myBookings": "/bookings",
+    "booking": "/bookings/{id}",
+    "owner": "/reports",
+    "staff": "/schedule"
+  },
+  "actions": {
+    "book": {
+      "page": "/book?service=gel-manicure&staff=mai",
+      "steps": [
+        {
+          "wait": "button.slot"
+        },
+        {
+          "click": "button.slot"
+        },
+        {
+          "click": ".book-bar button"
+        },
+        {
+          "fill": "input[name=name]",
+          "value": "Hannah Park"
+        },
+        {
+          "fill": "input[name=phone]",
+          "value": "+1 555-0141"
+        },
+        {
+          "click": ".bill button.wide"
+        }
+      ]
+    },
+    "upload": {
+      "page": "/book?service=nail-art&staff=linh",
+      "steps": [
+        {
+          "wait": "button.slot"
+        },
+        {
+          "click": "button.slot"
+        },
+        {
+          "click": ".book-bar button"
+        },
+        {
+          "fill": "input[name=name]",
+          "value": "Hannah Park"
+        },
+        {
+          "fill": "input[name=phone]",
+          "value": "+1 555-0141"
+        },
+        {
+          "upload": "input[type=file]"
+        },
+        {
+          "wait": ".design-tile"
+        },
+        {
+          "click": ".bill button.wide"
+        }
+      ]
+    },
+    "cancel": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "click": "text=Cancel booking"
+        },
+        {
+          "click": "text=Yes, cancel it"
+        }
+      ]
+    },
+    "reschedule": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "click": "text=Change time"
+        },
+        {
+          "wait": "button.slot"
+        },
+        {
+          "click": "button.slot"
+        },
+        {
+          "click": "text=Yes, change it"
+        }
+      ]
+    },
+    "export": {
+      "page": "/reports",
+      "steps": [
+        {
+          "click": "a[href='/reports/customers']"
+        }
+      ]
+    },
+    "review": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "fill": ".review-form [contenteditable=true]",
+          "value": "{text}"
+        },
+        {
+          "click": ".post-review button"
+        }
+      ]
+    },
+    "note": {
+      "page": "/bookings/{id}",
+      "steps": [
+        {
+          "fill": ".team-notes textarea[name=body]",
+          "value": "{text}"
+        },
+        {
+          "click": ".team-notes button:has-text('Save note')"
+        }
+      ]
+    },
+    "search": {
+      "page": "/customers",
+      "steps": [
+        {
+          "fill": "input[name=q]",
+          "value": "{text}"
+        },
+        {
+          "press": "input[name=q]"
+        }
+      ]
+    },
+    "chat": {
+      "page": "/",
+      "steps": [
+        {
+          "click": ".chat-bubble"
+        },
+        {
+          "fill": ".chat-form input",
+          "value": "{text}"
+        },
+        {
+          "click": ".chat-form button"
+        }
+      ]
+    },
+    "pay": {
+      "page": "/booked/{id}",
+      "steps": [
+        {
+          "click": ".pay-deposit button"
+        }
+      ]
+    }
+  },
+  "searchRow": ".customer-card",
+  "privateTables": [
+    "bookings",
+    "customer_notes",
+    "team_logins",
+    "upcoming_appointments"
+  ],
+  "booking": {
+    "table": "bookings",
+    "id": "id",
+    "status": "status",
+    "paidValue": "confirmed",
+    "paidColumn": "paid_at",
+    "cancelledValue": "cancelled",
+    "customerId": "customer_id",
+    "startsAt": "starts_at"
+  },
+  "review": {
+    "table": "reviews",
+    "id": "id",
+    "text": "body"
+  },
+  "note": {
+    "table": "customer_notes",
+    "id": "id",
+    "text": "body"
+  },
+  "role": {
+    "kind": "email_table",
+    "table": "team_logins",
+    "userId": "email",
+    "column": "role",
+    "ownerValue": "owner"
+  },
+  "bucket": "designs",
+  "photoPath": "{booking}/1.jpg",
+  "chatRoute": null,
+  "customerNameColumn": "customer_name",
+  "stripe": {
+    "webhookPath": "/api/stripe",
+    "successPath": "/booked/{id}?paid=1&session_id={session}",
+    "bookingRef": "metadata.booking"
+  }
+}
